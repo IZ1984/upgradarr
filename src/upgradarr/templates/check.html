@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} · {{ app_name }}{% endblock %}
+{% from "_buttons.html" import decision_buttons with context %}
+{% block content %}
+<p><a href="{{ url_for('index') }}">← All checks</a></p>
+{% if message %}<div class="card notice">{{ message }}</div>{% endif %}
+
+<article class="card verdict verdict-{{ tone[item.verdict] }}">
+  <span class="chip chip-{{ tone[item.verdict] }}">{{ verdicts[item.verdict] }}</span>
+  <h1>{{ item.title }}</h1>
+  <p class="headline">{{ item.headline }}</p>
+  <p class="small">Checked {{ item.created | when }} · {{ 'before import' if item.stage == 'before-import' else 'after import' if item.stage == 'after-import' else 'waiting in the queue' if item.stage == 'in-queue' else item.stage }}
+    · confidence: {{ item.confidence }}{% if item.action %} · <b>{{ item.action }}</b>{% endif %}</p>
+  {% if item.state in ('held', 'blocked') %}
+  {% if item.state == 'blocked' %}
+  <p><b>{{ item.detail.app or 'The app' }} will not import this by itself.</b>
+    {% if item.detail.blocked_reasons %}Its reasons: {{ item.detail.blocked_reasons | join(' ') }}{% endif %}
+    The comparison below is what Upgradarr measured in both files, so you can decide.</p>
+  {% endif %}
+  {{ decision_buttons(item) }}
+  <p class="small">Nothing has been imported or deleted. Your existing file has not been touched.
+    The download is waiting here: <code>{{ item.download_path }}</code></p>
+  {% if item.old_path and can_press %}
+  <p class="small"><b>If you press Import anyway,</b> {{ item.detail.app or 'the app' }} replaces your existing file with this one.
+    {% if item.detail.recycle_bin is sameas true %}Your existing file is moved to the app's recycle bin, so it can be put back.
+    {% elif item.detail.recycle_bin is sameas false %}<b>Your existing file is then deleted for good, because no recycle bin is set in the app.</b>
+    {% else %}Whether your existing file is kept depends on the app's recycle bin setting.{% endif %}</p>
+  {% endif %}
+  {% elif item.state == 'rejected' and 'removed' in (item.action or '') %}
+  <p class="small">The app was asked to blocklist this release and remove the download, without searching for another.</p>
+  {% elif item.state == 'rejected' and 'deleted' in (item.action or '') %}
+  <p class="small">You rejected this download and Upgradarr deleted it from your downloads folder.</p>
+  {% elif item.state == 'rejected' and item.download_path %}
+  <p class="small">The rejected download is still in your downloads folder,
+    so remove it in your download client: <code>{{ item.download_path }}</code></p>
+  {% endif %}
+</article>
+
+{% if result.problems %}
+<section class="card">
+  <h2>Problems with the new file</h2>
+  <ul class="reasons">
+    {% for p in result.problems %}<li><span class="chip chip-{{ 'bad' if p.hard else 'warn' }}">{{ 'problem' if p.hard else 'note' }}</span> {{ p.text }}</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if result.findings %}
+<section class="card">
+  <h2>Why</h2>
+  <ul class="reasons">
+    {% for f in result.findings %}<li><span class="chip chip-{{ grade_tone[f.grade] }}">{{ grade_word[f.grade] }}</span> {{ f.text }}</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if quality %}
+{% set waiting = item.state in ('held', 'blocked') %}
+{% with sides = [(quality['new'], 'Waiting download' if waiting else 'New file'), (quality['old'], 'File you have' if waiting else 'File you had')] %}{% include "_quality.html" %}{% endwith %}
+{% endif %}
+
+{% if picture %}
+<section class="card">
+  <h2>Picture check</h2>
+  {% if picture.working %}
+  <p><b>Looking at both pictures.</b> This can take a few minutes.</p>
+  <p><a class="button" href="{{ url_for('check', check_id=item.id) }}">Show the result</a></p>
+  {% elif picture.error %}
+  <p>It could not be done: {{ picture.error }}</p>
+  <p><a class="button" href="{{ url_for('check', check_id=item.id, picture='again') }}">Try again</a></p>
+  {% else %}
+  <div class="table-scroll"><table><thead><tr><th></th><th>New</th><th>Yours</th><th></th></tr></thead>
+    <tbody>{% for name, new, old, words in picture.rows %}<tr><th>{{ name }}</th><td>{{ new }}</td><td>{{ old }}</td><td><b>{{ words }}</b></td></tr>{% endfor %}</tbody></table></div>
+  <p class="small">Lower is better. Measured at eight moments of each file. It is a hint only: grain, HDR or a different cut can move these numbers, and it does not change the verdict.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if scores %}
+<section class="card">
+  <h2>{{ scores.app }}'s own tier score</h2>
+  <table>
+    <thead><tr><th></th><th>Waiting download</th><th>File you have</th></tr></thead>
+    <tbody>
+      <tr><th>Score</th>{% for side in (scores.new, scores.old) %}<td><b>{{ side.score if side else 'not known' }}</b></td>{% endfor %}</tr>
+      <tr><th>Matched</th>{% for side in (scores.new, scores.old) %}<td>{{ (side.formats | join(', ') or 'nothing') if side else 'not known' }}</td>{% endfor %}</tr>
+    </tbody>
+  </table>
+  <p class="small">From your custom formats in {{ scores.app }}. For your information: it does not change the verdict.</p>
+</section>
+{% endif %}
+
+{% if rows %}
+<section class="card">
+  <h2>Side by side</h2>
+  <table>
+    <thead><tr><th></th><th>{{ 'Waiting download' if item.state in ('held', 'blocked') else 'New file' }}</th><th>{{ 'File you have' if item.state in ('held', 'blocked') else 'File you had' }}</th></tr></thead>
+    <tbody>{% for label, new, old in rows %}<tr><th>{{ label }}</th><td>{{ new }}</td><td>{{ old }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% if item.detail.app_quality %}<p class="small">The app labelled the file you had as: {{ item.detail.app_quality }}.</p>{% endif %}
+</section>
+{% endif %}
+
+{% set mi = item.detail.mediainfo %}
+{% if mi and (mi.new or mi.old) %}
+<section class="card mi-card">
+  <h2>MediaInfo report</h2>
+  {% if mi.notes %}
+  <p><span class="chip chip-warn">readings differ</span> MediaInfo and Upgradarr do not agree on everything below. The verdict uses Upgradarr's own reading.</p>
+  <ul class="reasons">{% for note in mi.notes %}<li>{{ note }}</li>{% endfor %}</ul>
+  {% elif mi.compared %}
+  <p class="small"><span class="chip chip-good">agrees</span> MediaInfo agrees with what Upgradarr measured.</p>
+  {% endif %}
+  <div class="mi-grid{% if not (mi.new and mi.new.text and mi.old and mi.old.text) %} mi-one{% endif %}">
+    {% for side, label in (('new', 'Waiting download' if item.state in ('held', 'blocked') else 'New file'), ('old', 'File you have' if item.state in ('held', 'blocked') else 'File you had')) %}
+    <div>
+      <h3>{{ label }}</h3>
+      {% if mi[side] and mi[side].text %}<pre class="mi">{{ mi[side].text | narrow }}</pre>
+      {% else %}<p class="small">{{ (mi[side].error if mi[side] else '') or 'No report: the file was not there to read.' }}</p>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  <p class="small">MediaInfo is a second reader. It never changes the verdict.</p>
+</section>
+{% endif %}
+
+{% if item.detail.parts %}
+<section class="card">
+  <h2>Every file in this download</h2>
+  <ul class="reasons">
+    {% for part in item.detail.parts %}<li><span class="chip chip-{{ tone[part.verdict] }}">{{ verdicts[part.verdict] }}</span> <b>{{ part.file }}</b><br>{{ part.headline }}</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Files</h2>
+  <dl>
+    {% if item.release_name %}<dt>Release name</dt><dd>{{ item.release_name }}</dd>{% endif %}
+    {% if item.new_path %}<dt>New file</dt><dd>{{ item.new_path }}</dd>{% endif %}
+    {% if item.old_path %}<dt>File you had</dt><dd>{{ item.old_path }}</dd>{% endif %}
+    {% if item.detail.replaced %}<dt>What happened to it</dt><dd>{{ item.detail.replaced.note }}</dd>{% endif %}
+  </dl>
+</section>
+
+<section class="card">
+  <h2>What Upgradarr did</h2>
+  <ul class="log">{% for a in audit %}<li><span>{{ a.created | when }}</span> <b>{{ a.action }}</b> {{ a.detail }}</li>{% endfor %}</ul>
+</section>
+{% endblock %}

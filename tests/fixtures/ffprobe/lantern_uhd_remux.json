@@ -1,0 +1,403 @@
+{
+ "probe": {
+  "streams": [
+   {
+    "codec_name": "hevc",
+    "codec_type": "video",
+    "profile": "Main 10",
+    "width": 3840,
+    "height": 2160,
+    "pix_fmt": "yuv420p10le",
+    "color_transfer": "smpte2084",
+    "r_frame_rate": "24000/1001",
+    "avg_frame_rate": "24000/1001",
+    "field_order": "progressive",
+    "disposition": {
+     "default": 1,
+     "attached_pic": 0
+    },
+    "tags": {
+     "BPS": "78000000",
+     "DURATION": "02:03:04.500000000",
+     "NUMBER_OF_BYTES": "71998875000",
+     "_STATISTICS_WRITING_APP": "mkvmerge v80.0",
+     "_STATISTICS_TAGS": "BPS DURATION NUMBER_OF_BYTES"
+    },
+    "side_data_list": [
+     {
+      "side_data_type": "DOVI configuration record",
+      "dv_version_major": 1,
+      "dv_version_minor": 0,
+      "dv_profile": 7,
+      "dv_level": 6,
+      "rpu_present_flag": 1,
+      "el_present_flag": 1,
+      "bl_present_flag": 1,
+      "dv_bl_signal_compatibility_id": 6
+     },
+     {
+      "side_data_type": "Mastering display metadata"
+     },
+     {
+      "side_data_type": "Content light level metadata",
+      "max_content": 1000,
+      "max_average": 400
+     }
+    ],
+    "index": 0
+   },
+   {
+    "codec_name": "truehd",
+    "codec_type": "audio",
+    "channels": 8,
+    "channel_layout": "7.1",
+    "sample_rate": "48000",
+    "disposition": {
+     "default": 1,
+     "comment": 0
+    },
+    "tags": {
+     "language": "eng",
+     "title": "TrueHD Atmos 7.1",
+     "BPS": "4500000",
+     "DURATION": "02:03:04.500000000",
+     "NUMBER_OF_BYTES": "4153781250"
+    },
+    "profile": "Dolby TrueHD + Dolby Atmos",
+    "index": 1
+   },
+   {
+    "codec_name": "ac3",
+    "codec_type": "audio",
+    "channels": 6,
+    "channel_layout": "5.1(side)",
+    "sample_rate": "48000",
+    "disposition": {
+     "default": 0,
+     "comment": 0
+    },
+    "tags": {
+     "language": "eng",
+     "title": "Dolby Digital 5.1",
+     "BPS": "640000",
+     "DURATION": "02:03:04.500000000",
+     "NUMBER_OF_BYTES": "590760000"
+    },
+    "index": 2
+   },
+   {
+    "codec_name": "ac3",
+    "codec_type": "audio",
+    "channels": 2,
+    "channel_layout": "stereo",
+    "sample_rate": "48000",
+    "disposition": {
+     "default": 0,
+     "comment": 1
+    },
+    "tags": {
+     "language": "eng",
+     "title": "Director's Commentary",
+     "BPS": "192000",
+     "DURATION": "02:03:04.500000000",
+     "NUMBER_OF_BYTES": "177228000"
+    },
+    "index": 3
+   },
+   {
+    "codec_name": "hdmv_pgs_subtitle",
+    "codec_type": "subtitle",
+    "disposition": {
+     "default": 0,
+     "forced": 0,
+     "hearing_impaired": 0
+    },
+    "tags": {
+     "language": "eng"
+    },
+    "index": 4
+   },
+   {
+    "codec_name": "hdmv_pgs_subtitle",
+    "codec_type": "subtitle",
+    "disposition": {
+     "default": 0,
+     "forced": 0,
+     "hearing_impaired": 1
+    },
+    "tags": {
+     "language": "eng",
+     "title": "English SDH"
+    },
+    "index": 5
+   },
+   {
+    "codec_name": "hdmv_pgs_subtitle",
+    "codec_type": "subtitle",
+    "disposition": {
+     "default": 0,
+     "forced": 1,
+     "hearing_impaired": 0
+    },
+    "tags": {
+     "language": "eng",
+     "title": "Forced"
+    },
+    "index": 6
+   },
+   {
+    "codec_name": "hdmv_pgs_subtitle",
+    "codec_type": "subtitle",
+    "disposition": {
+     "default": 0,
+     "forced": 0,
+     "hearing_impaired": 0
+    },
+    "tags": {
+     "language": "fra"
+    },
+    "index": 7
+   },
+   {
+    "codec_name": "hdmv_pgs_subtitle",
+    "codec_type": "subtitle",
+    "disposition": {
+     "default": 0,
+     "forced": 0,
+     "hearing_impaired": 0
+    },
+    "tags": {
+     "language": "deu"
+    },
+    "index": 8
+   },
+   {
+    "codec_name": "hdmv_pgs_subtitle",
+    "codec_type": "subtitle",
+    "disposition": {
+     "default": 0,
+     "forced": 0,
+     "hearing_impaired": 0
+    },
+    "tags": {
+     "language": "spa"
+    },
+    "index": 9
+   },
+   {
+    "codec_name": "hdmv_pgs_subtitle",
+    "codec_type": "subtitle",
+    "disposition": {
+     "default": 0,
+     "forced": 0,
+     "hearing_impaired": 0
+    },
+    "tags": {
+     "language": "ita"
+    },
+    "index": 10
+   },
+   {
+    "codec_name": "hdmv_pgs_subtitle",
+    "codec_type": "subtitle",
+    "disposition": {
+     "default": 0,
+     "forced": 0,
+     "hearing_impaired": 0
+    },
+    "tags": {
+     "language": "jpn"
+    },
+    "index": 11
+   },
+   {
+    "codec_name": "hdmv_pgs_subtitle",
+    "codec_type": "subtitle",
+    "disposition": {
+     "default": 0,
+     "forced": 0,
+     "hearing_impaired": 0
+    },
+    "tags": {
+     "language": "nld"
+    },
+    "index": 12
+   },
+   {
+    "codec_name": "hdmv_pgs_subtitle",
+    "codec_type": "subtitle",
+    "disposition": {
+     "default": 0,
+     "forced": 0,
+     "hearing_impaired": 0
+    },
+    "tags": {
+     "language": "swe"
+    },
+    "index": 13
+   },
+   {
+    "codec_name": "hdmv_pgs_subtitle",
+    "codec_type": "subtitle",
+    "disposition": {
+     "default": 0,
+     "forced": 0,
+     "hearing_impaired": 0
+    },
+    "tags": {
+     "language": "dan"
+    },
+    "index": 14
+   },
+   {
+    "codec_name": "hdmv_pgs_subtitle",
+    "codec_type": "subtitle",
+    "disposition": {
+     "default": 0,
+     "forced": 0,
+     "hearing_impaired": 0
+    },
+    "tags": {
+     "language": "nor"
+    },
+    "index": 15
+   }
+  ],
+  "chapters": [
+   {
+    "id": 0,
+    "start_time": "0.000000"
+   },
+   {
+    "id": 1,
+    "start_time": "263.732143"
+   },
+   {
+    "id": 2,
+    "start_time": "527.464286"
+   },
+   {
+    "id": 3,
+    "start_time": "791.196429"
+   },
+   {
+    "id": 4,
+    "start_time": "1054.928571"
+   },
+   {
+    "id": 5,
+    "start_time": "1318.660714"
+   },
+   {
+    "id": 6,
+    "start_time": "1582.392857"
+   },
+   {
+    "id": 7,
+    "start_time": "1846.125000"
+   },
+   {
+    "id": 8,
+    "start_time": "2109.857143"
+   },
+   {
+    "id": 9,
+    "start_time": "2373.589286"
+   },
+   {
+    "id": 10,
+    "start_time": "2637.321429"
+   },
+   {
+    "id": 11,
+    "start_time": "2901.053571"
+   },
+   {
+    "id": 12,
+    "start_time": "3164.785714"
+   },
+   {
+    "id": 13,
+    "start_time": "3428.517857"
+   },
+   {
+    "id": 14,
+    "start_time": "3692.250000"
+   },
+   {
+    "id": 15,
+    "start_time": "3955.982143"
+   },
+   {
+    "id": 16,
+    "start_time": "4219.714286"
+   },
+   {
+    "id": 17,
+    "start_time": "4483.446429"
+   },
+   {
+    "id": 18,
+    "start_time": "4747.178571"
+   },
+   {
+    "id": 19,
+    "start_time": "5010.910714"
+   },
+   {
+    "id": 20,
+    "start_time": "5274.642857"
+   },
+   {
+    "id": 21,
+    "start_time": "5538.375000"
+   },
+   {
+    "id": 22,
+    "start_time": "5802.107143"
+   },
+   {
+    "id": 23,
+    "start_time": "6065.839286"
+   },
+   {
+    "id": 24,
+    "start_time": "6329.571429"
+   },
+   {
+    "id": 25,
+    "start_time": "6593.303571"
+   },
+   {
+    "id": 26,
+    "start_time": "6857.035714"
+   },
+   {
+    "id": 27,
+    "start_time": "7120.767857"
+   }
+  ],
+  "format": {
+   "filename": "/media/films/The Lantern Keeper (1974)/The Lantern Keeper (1974) Remux-2160p.mkv",
+   "nb_streams": 16,
+   "format_name": "matroska,webm",
+   "duration": "7384.500000",
+   "size": "77074485538",
+   "bit_rate": "83498663",
+   "tags": {}
+  }
+ },
+ "frames": {
+  "frames": [
+   {
+    "side_data_list": [
+     {
+      "side_data_type": "Dolby Vision RPU Data"
+     }
+    ]
+   }
+  ]
+ },
+ "encoder_text": null,
+ "size": 77074485538
+}

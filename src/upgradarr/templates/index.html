@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% from "_buttons.html" import decision_buttons with context %}
+{% block content %}
+{% if message %}<div class="card notice">{{ message }}</div>{% endif %}
+<section class="tiles">
+  <a class="tile {% if not chosen %}on{% endif %}" href="{{ url_for('index') }}"><b>{{ counts.values() | sum }}</b>All checks</a>
+  {% for key, label in verdicts.items() %}
+  <a class="tile tile-{{ tone[key] }} {% if chosen == key %}on{% endif %}" href="{{ url_for('index', verdict=key) }}"><b>{{ counts.get(key, 0) }}</b>{{ label }}</a>
+  {% endfor %}
+</section>
+{% if chosen %}
+<p class="filtering">Showing only <b>{{ verdicts[chosen] }}</b>. <a class="button" href="{{ url_for('index') }}">Show all</a></p>
+{% if not held %}<p class="small">Nothing of this kind is waiting for you.</p>{% endif %}
+{% endif %}
+{% if held or checks %}
+<div class="find">
+  <div class="kinds" role="group" aria-label="Show">
+    <button type="button" data-kind-pick="">All</button>
+    <button type="button" data-kind-pick="radarr">Films (Radarr)</button>
+    <button type="button" data-kind-pick="sonarr">TV (Sonarr)</button>
+  </div>
+  <input type="search" data-find placeholder="Search name, release, group, result… for example kenobi ntb" aria-label="Search the lists" autocomplete="off">
+  <span class="small" data-found></span>
+</div>
+{% endif %}
+{% if held %}
+<section class="waiting">
+  <h1>Waiting for you</h1>
+  {% if can_press and held | length > 1 %}
+  <form class="scan picked" method="post" action="{{ url_for('picked') }}" id="picked">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="sure" value="">
+    <label class="small"><input type="checkbox" data-tick-all> Tick all</label>
+    <span class="small">With the ticked ones:</span>
+    <button class="big primary" type="submit" name="action" value="import" data-ask="Import {n}? Your existing files are replaced.">Import</button>
+    <button class="big" type="submit" name="action" value="again" data-ask="Reject {n} and search again?{% if deletes_rejected %} Their downloads are deleted for good.{% endif %}">Reject and search again</button>
+    <button class="big" type="submit" name="action" value="stop" data-ask="Reject {n} without searching again?{% if deletes_rejected %} Their downloads are deleted for good.{% endif %}">Reject, don't search again</button>
+    <button class="big" type="submit" name="action" value="ban" data-ask="Blocklist {n} and do not search?{% if deletes_rejected %} Their downloads are deleted for good.{% endif %}">Blocklist, don't search</button>
+  </form>
+  {% endif %}
+  {% if can_press and sidegrades > 1 %}
+  <form class="scan" method="post" action="{{ url_for('reject_sidegrades') }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label class="small"><input type="checkbox" name="sure" value="1" required> Yes, {% if deletes_rejected %}delete them for good{% else %}reject them{% endif %}</label>
+    <button type="submit">Reject all {{ sidegrades }} sidegrades</button>
+    <span class="small">No new search. Your existing files stay.</span>
+  </form>
+  {% endif %}
+  {% for item in held %}
+  <article class="card held verdict-{{ tone[item.verdict] }}" data-kind="{{ kinds.get(item.instance, '') }}" data-text="{{ [item.title, item.release_name, item.headline, verdicts[item.verdict], item.instance, item.detail.app_quality] | join(' ') }}">
+    {% if can_press and held | length > 1 %}<label class="pick"><input type="checkbox" name="pick" value="{{ item.id }}" form="picked"{% if item.verdict not in good_verdicts %} data-not-upgrade{% endif %}> Tick</label>{% endif %}
+    <span class="chip chip-{{ tone[item.verdict] }}">{{ verdicts[item.verdict] }}</span>
+    <h2><a href="{{ url_for('check', check_id=item.id) }}">{{ item.title }}</a></h2>
+    {% if item.release_name %}<p class="filename">{{ item.release_name }}</p>{% endif %}
+    <p>{{ item.headline }}</p>
+    <dl class="where">
+      {% if goes_to.get(item.id) %}<dt>Goes to</dt><dd><b class="filename">{{ goes_to[item.id] }}</b></dd>{% endif %}
+      {% if item.new_path %}<dt>Download</dt><dd>{% if item.release_name | file_type %}<b>{{ item.release_name | file_type }}</b><br>{% endif %}<span class="filename">{{ item.new_path }}</span></dd>{% endif %}
+      {% if item.old_path %}<dt>You have</dt><dd>{% if item.detail.app_quality %}<b>{{ item.detail.app_quality }}</b><br>{% endif %}<span class="filename">{{ item.old_path }}</span></dd>{% endif %}
+    </dl>
+    {% if item.state == 'blocked' %}
+    <p class="small"><b>{{ item.detail.app or 'The app' }} will not import this by itself{% if item.detail.blocked_reasons %}:</b> {{ item.detail.blocked_reasons | join(' ') }}{% else %}.</b>{% endif %}</p>
+    {% elif item.state == 'held' %}
+    <p class="small"><b>Held before import.</b> Nothing has been moved or replaced. It waits in the downloads folder until you decide.</p>
+    {% endif %}
+    <p><a class="button" href="{{ url_for('check', check_id=item.id) }}">See both files side by side</a></p>
+    {{ decision_buttons(item) }}
+  </article>
+  {% endfor %}
+</section>
+{% endif %}
+{% if has_instances %}
+<form class="scan" method="post" action="{{ url_for('scan') }}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <button type="submit">Check the Radarr and Sonarr queues now</button>
+  <span class="small">Finds finished downloads the apps are refusing to import, and compares each with the file you have.</span>
+</form>
+{% endif %}
+
+
+<section>
+  <h1>{% if chosen %}{{ verdicts[chosen] }}{% else %}Latest checks{% endif %}</h1>
+  {% if checks %}
+  <form class="scan" method="post" action="{{ url_for('clear') }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button type="submit">Clear finished checks</button>
+    <span class="small">Removes every finished check, of all kinds. Anything still waiting for you stays. Nothing in Radarr, Sonarr or your files is touched.</span>
+  </form>
+  {% endif %}
+  {% if not checks %}
+  <div class="card empty">
+    {% if not has_instances %}
+    <p><b>No Radarr or Sonarr is connected yet.</b> Add one to <code>config.yml</code>, restart, then look at the <a href="{{ url_for('status') }}">Status</a> page.</p>
+    {% else %}
+    <p><b>Nothing checked yet.</b> A result appears here the next time Radarr or Sonarr grabs and imports something. If nothing shows up, open the <a href="{{ url_for('status') }}">Status</a> page.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+  {% for item in checks %}
+  <a class="row" href="{{ url_for('check', check_id=item.id) }}" data-kind="{{ kinds.get(item.instance, '') }}" data-text="{{ [item.title, item.release_name, item.headline, verdicts[item.verdict], item.instance, item.action] | join(' ') }}">
+    <span class="chip chip-{{ tone[item.verdict] }}">{{ verdicts[item.verdict] }}</span>
+    <span class="row-main"><b>{{ item.title }}</b><span>{{ item.headline }}</span></span>
+    <span class="row-side">{{ item.created | when }}{% if item.action %}<br><i>{{ item.action }}</i>{% endif %}</span>
+  </a>
+  {% endfor %}
+</section>
+{% endblock %}

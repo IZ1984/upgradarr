@@ -1,0 +1,31 @@
+# Example only. Change the left-hand side of each folder line to match your system.
+# The media and download folders are mounted read-only (:ro) on purpose:
+# Upgradarr only ever looks at files, it never changes them.
+services:
+  upgradarr:
+    image: ghcr.io/iz1984/upgradarr:latest
+    # build: .
+    container_name: upgradarr
+    user: "1000:1000"            # the user that owns the config folder (or leave this line out
+                                 # and set PUID and PGID under environment, as with other *arr images)
+    ports:
+      - "7373:7373"
+    environment:
+      - TZ=Etc/UTC
+    volumes:
+      - /path/to/appdata/upgradarr:/config
+      # Use the SAME right-hand paths that Radarr, Sonarr and SABnzbd use,
+      # then no path mapping is needed.
+      - /path/to/movies:/movies:ro
+      - /path/to/tv:/tv:ro
+      - /path/to/downloads:/downloads:ro
+      # Only if you use the recycle bin in Radarr/Sonarr:
+      # - /path/to/recyclebin:/recyclebin:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped

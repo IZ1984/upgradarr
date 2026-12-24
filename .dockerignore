@@ -1,0 +1,13 @@
+.git
+.gitignore
+.claude
+tests
+__pycache__
+*.pyc
+.pytest_cache
+.venv
+venv
+config.yml
+password.txt
+*.db
+.env

@@ -1,0 +1,57 @@
+{
+ "probe": {
+  "streams": [
+   {
+    "codec_name": "wmv3",
+    "codec_type": "video",
+    "profile": "High",
+    "width": 1280,
+    "height": 720,
+    "pix_fmt": "yuv420p",
+    "color_transfer": "bt709",
+    "r_frame_rate": "24000/1001",
+    "avg_frame_rate": "24000/1001",
+    "field_order": "progressive",
+    "disposition": {
+     "default": 1,
+     "attached_pic": 0
+    },
+    "tags": {},
+    "bit_rate": "3000000",
+    "duration": "6120.000000",
+    "index": 0
+   },
+   {
+    "codec_name": "wmav2",
+    "codec_type": "audio",
+    "channels": 2,
+    "channel_layout": "stereo",
+    "sample_rate": "48000",
+    "disposition": {
+     "default": 1,
+     "comment": 0
+    },
+    "tags": {
+     "language": "eng"
+    },
+    "bit_rate": "128000",
+    "index": 1
+   }
+  ],
+  "chapters": [],
+  "format": {
+   "filename": "/media/film.mkv",
+   "nb_streams": 2,
+   "format_name": "asf",
+   "duration": "6120.000000",
+   "size": "2397705840",
+   "bit_rate": "3134256",
+   "tags": {}
+  }
+ },
+ "frames": {
+  "frames": []
+ },
+ "encoder_text": null,
+ "size": 2397705840
+}

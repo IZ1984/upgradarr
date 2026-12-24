@@ -1,0 +1,142 @@
+{
+ "probe": {
+  "streams": [
+   {
+    "codec_name": "hevc",
+    "codec_type": "video",
+    "profile": "Main 10",
+    "width": 3840,
+    "height": 2160,
+    "pix_fmt": "yuv420p10le",
+    "color_transfer": "bt709",
+    "r_frame_rate": "24000/1001",
+    "avg_frame_rate": "24000/1001",
+    "field_order": "progressive",
+    "disposition": {
+     "default": 1,
+     "attached_pic": 0
+    },
+    "tags": {
+     "title": "AI Upscale 2160p",
+     "BPS": "18000000",
+     "DURATION": "01:42:00.000000000",
+     "NUMBER_OF_BYTES": "13770000000",
+     "_STATISTICS_WRITING_APP": "mkvmerge v80.0",
+     "_STATISTICS_TAGS": "BPS DURATION NUMBER_OF_BYTES"
+    },
+    "index": 0
+   },
+   {
+    "codec_name": "aac",
+    "codec_type": "audio",
+    "channels": 6,
+    "channel_layout": "5.1(side)",
+    "sample_rate": "48000",
+    "disposition": {
+     "default": 1,
+     "comment": 0
+    },
+    "tags": {
+     "language": "eng",
+     "BPS": "384000",
+     "DURATION": "01:42:00.000000000",
+     "NUMBER_OF_BYTES": "293760000"
+    },
+    "index": 1
+   },
+   {
+    "codec_name": "hdmv_pgs_subtitle",
+    "codec_type": "subtitle",
+    "disposition": {
+     "default": 0,
+     "forced": 0,
+     "hearing_impaired": 0
+    },
+    "tags": {
+     "language": "eng"
+    },
+    "index": 2
+   }
+  ],
+  "chapters": [
+   {
+    "id": 0,
+    "start_time": "0.000000"
+   },
+   {
+    "id": 1,
+    "start_time": "382.500000"
+   },
+   {
+    "id": 2,
+    "start_time": "765.000000"
+   },
+   {
+    "id": 3,
+    "start_time": "1147.500000"
+   },
+   {
+    "id": 4,
+    "start_time": "1530.000000"
+   },
+   {
+    "id": 5,
+    "start_time": "1912.500000"
+   },
+   {
+    "id": 6,
+    "start_time": "2295.000000"
+   },
+   {
+    "id": 7,
+    "start_time": "2677.500000"
+   },
+   {
+    "id": 8,
+    "start_time": "3060.000000"
+   },
+   {
+    "id": 9,
+    "start_time": "3442.500000"
+   },
+   {
+    "id": 10,
+    "start_time": "3825.000000"
+   },
+   {
+    "id": 11,
+    "start_time": "4207.500000"
+   },
+   {
+    "id": 12,
+    "start_time": "4590.000000"
+   },
+   {
+    "id": 13,
+    "start_time": "4972.500000"
+   },
+   {
+    "id": 14,
+    "start_time": "5355.000000"
+   },
+   {
+    "id": 15,
+    "start_time": "5737.500000"
+   }
+  ],
+  "format": {
+   "filename": "/media/film.mkv",
+   "nb_streams": 3,
+   "format_name": "matroska,webm",
+   "duration": "6120.000000",
+   "size": "14091887520",
+   "bit_rate": "18420768",
+   "tags": {}
+  }
+ },
+ "frames": {
+  "frames": []
+ },
+ "encoder_text": "x265 (build 199) - 3.5+1-f0c1022b6:[Linux][GCC 11.2.0][64 bit] 10bit - H.265/HEVC codec - Copyright 2013-2018 (c) Multicoreware, Inc - http://x265.org - options: cpuid=1111039 frame-threads=4 wpp no-pmode no-pme no-psnr no-ssim log-level=2 bitdepth=10 fps=24000/1001 input-res=3840x2160 level-idc=51 high-tier=1 ref=4 no-allow-non-conformance repeat-headers bframes=8 rc-lookahead=60 crf=18.0 qcomp=0.60 aq-mode=3 aq-strength=1.00 psy-rd=2.00 psy-rdoq=1.00 deblock=-3:-3 no-sao selective-sao=0 hdr10 hdr10-opt",
+ "size": 14091887520
+}

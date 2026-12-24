@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Status · {{ app_name }}{% endblock %}
+{% block content %}
+<h1>Status</h1>
+<section class="card">
+  <p class="version-line">{{ app_name }} version <b>{{ version }}</b></p>
+  <ul class="reasons">
+    {% for note in notes %}<li><span class="chip chip-{{ {'ok': 'good', 'warn': 'warn', 'error': 'bad'}[note.level] }}">{{ {'ok': 'OK', 'warn': 'check', 'error': 'problem'}[note.level] }}</span> {{ note.text }}</li>{% endfor %}
+  </ul>
+  <p><a class="button" href="{{ url_for('status', refresh=1) }}">Check again</a></p>
+</section>
+
+<section class="card">
+  <h2>Settings in use</h2>
+  <dl>
+    <dt>Mode</dt><dd>{{ cfg.mode }}{% if cfg.mode != 'report' %} (dry run {{ 'on' if cfg.dry_run else 'off' }}){% endif %}</dd>
+    <dt>Holds on</dt><dd>{{ cfg.hold_on | join(', ') or 'nothing' }}{% if cfg.hold_on_flags %}; also {{ cfg.hold_on_flags | join(', ') }}{% endif %}</dd>
+    <dt>Rejects on</dt><dd>{{ cfg.reject_on | join(', ') or 'nothing' }}</dd>
+    <dt>Languages that count</dt><dd>{{ cfg.languages | join(', ') or 'all' }}</dd>
+    <dt>Apps</dt><dd>{% for i in cfg.instances %}{{ i.name }} ({{ i.type }}, {{ i.url }}){% if not loop.last %}; {% endif %}{% else %}none{% endfor %}</dd>
+  </dl>
+  <p class="small">Settings are changed in <code>config.yml</code> in the config folder, then Upgradarr is restarted. API keys and passwords are never shown here.</p>
+</section>
+
+<section class="card">
+  <h2>Recent activity</h2>
+  <ul class="log">{% for a in audit %}<li><span>{{ a.created | when }}</span> <b>{{ a.action }}</b> {{ a.detail }}</li>{% else %}<li>Nothing yet.</li>{% endfor %}</ul>
+</section>
+{% endblock %}

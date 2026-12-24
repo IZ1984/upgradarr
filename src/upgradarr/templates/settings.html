@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Settings · {{ app_name }}{% endblock %}
+{% macro switch(name, on, title, help) %}
+<label class="set-switch"><input type="checkbox" name="{{ name }}" {% if on %}checked{% endif %}><span><b>{{ title }}</b><small>{{ help }}</small></span></label>
+{% endmacro %}
+{% macro picks(name, chosen, keys, labels) %}
+<div class="set-picks">{% for key in keys %}<label><input type="checkbox" name="{{ name }}" value="{{ key }}" {% if key in chosen %}checked{% endif %}> {{ labels.get(key, key.replace('_', ' ')) }}</label>{% endfor %}</div>
+{% endmacro %}
+{% block content %}
+<h1>Settings</h1>
+{% if message %}<div class="card notice">{{ message }}</div>{% endif %}
+{% if error %}<div class="card held">{{ error }}</div>{% endif %}
+{% if notes %}<section class="card"><ul class="reasons">{% for n in notes %}<li><span class="chip chip-{{ {'ok': 'good', 'warn': 'warn', 'error': 'bad'}[n.level] }}">{{ {'ok': 'OK', 'warn': 'check', 'error': 'problem'}[n.level] }}</span> {{ n.text }}</li>{% endfor %}</ul></section>{% endif %}
+<form method="post" action="{{ url_for('settings_save') }}" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="buttons"><button class="big primary" type="submit">Save changes</button></div>
+
+  <section class="card">
+    <h2>What Upgradarr does</h2>
+    <label class="set-field">Mode
+      <select name="mode">
+        <option value="report" {% if s.mode == 'report' %}selected{% endif %}>Report: only tells you</option>
+        <option value="hold" {% if s.mode == 'hold' %}selected{% endif %}>Hold: keeps bad ones waiting for you</option>
+        <option value="reject" {% if s.mode == 'reject' %}selected{% endif %}>Reject: turns the worst away by itself</option>
+      </select></label>
+    {{ switch('dry_run', s.dry_run, 'Dry run', 'Record what would happen, but change nothing.') }}
+    {{ switch('hold_replacements', s.hold_replacements, 'Ask me before replacing any file', 'Every download that would replace a file you have waits for your decision.') }}
+    {{ switch('manual_override', s.manual_override, 'Show the Import and Reject buttons', 'So you can decide yourself.') }}
+    {% if folders %}
+    {{ switch('delete_rejected', s.delete_rejected, 'Reject also deletes the download', 'Only from: ' ~ (folders | join(', ')) ~ '. For good. The folder is set in your setup file.') }}
+    {% else %}
+    <p class="small">Deleting rejected downloads is off. It can only be turned on in your setup file, by naming the downloads folder.</p>
+    {% endif %}
+    {{ switch('mediainfo', s.mediainfo, 'MediaInfo report', 'Show it beside each comparison.') }}
+    <label class="set-field">Check the queues every (minutes, 0 is never)
+      <input type="number" name="queue_check_minutes" min="0" max="1440" value="{{ s.queue_check_minutes }}"></label>
+    <label class="set-field">Video bitrate: how big a difference counts
+      <input type="range" name="bitrate_percent" min="0" max="50" step="1" value="{{ s.bitrate_percent }}" data-percent></label>
+    <p class="small">Now <b id="bitrate-now">{{ s.bitrate_percent }}</b>%. At 0, any higher bitrate counts as better and any lower one as worse. At 20, small differences are called the same. Codecs are allowed for, and it applies to downloads checked from now on.</p>
+    <label class="set-field">Languages that count (for example en, fr; empty means all)
+      <input type="text" name="languages" value="{{ s.languages | join(', ') }}"></label>
+  </section>
+
+  <section class="card">
+    <h2>Which results are held</h2>
+    {{ picks('hold_on', s.hold_on, judgeable, verdicts) }}
+    <h3>Also hold when the new file</h3>
+    {{ picks('hold_on_flags', s.hold_on_flags, flags, {}) }}
+    <h3>Turned away by itself (Reject mode only)</h3>
+    {{ picks('reject_on', s.reject_on, judgeable, verdicts) }}
+  </section>
+
+  <section class="card">
+    <h2>Radarr and Sonarr</h2>
+    <p class="small">A saved key is never shown. Leave it empty to keep it, or write <code>auto</code> to let Upgradarr read it from the app. If you change an address, the old key is forgotten.</p>
+    <input type="hidden" name="app_count" value="{{ apps | length + 1 }}">
+    {% for app in apps + [{'name': '', 'type': 'radarr', 'url': '', 'api_key': ''}] %}
+    <fieldset class="set-app">
+      <legend>{{ app.name or 'Add another' }}</legend>
+      <label class="set-field">Name <input type="text" name="app{{ loop.index0 }}_name" value="{{ app.name }}"></label>
+      <label class="set-field">Kind <select name="app{{ loop.index0 }}_type">{% for kind in ('radarr', 'sonarr') %}<option {% if app.type == kind %}selected{% endif %}>{{ kind }}</option>{% endfor %}</select></label>
+      <label class="set-field">Address <input type="text" name="app{{ loop.index0 }}_url" value="{{ app.url }}" placeholder="http://192.168.1.10:7878"></label>
+      <label class="set-field">API key <input type="text" class="secret" name="app{{ loop.index0 }}_key" autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="{{ 'saved' if app.api_key else ('read from the app' if app.name else 'auto') }}"></label>
+      {% if app.name %}<label><input type="checkbox" name="app{{ loop.index0 }}_delete"> Disconnect this one</label>{% endif %}
+    </fieldset>
+    {% endfor %}
+  </section>
+
+  <section class="card">
+    <h2>SABnzbd (optional)</h2>
+    <p class="small">With this filled in, a download you import or reject is also taken off SABnzbd's history list. The key is on SABnzbd under Config → General → API Key. It is never shown again here.</p>
+    <label class="set-field">Address <input type="text" name="sabnzbd_url" value="{{ s.sabnzbd_url }}" placeholder="http://192.168.1.10:8080"></label>
+    <label class="set-field">API key <input type="text" class="secret" name="sabnzbd_api_key" autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="{{ 'saved' if s.sabnzbd_api_key else 'paste it here' }}"></label>
+  </section>
+
+  <section class="card">
+    <h2>Notifications</h2>
+    <label class="set-field">Phone (an ntfy topic address) <input type="text" class="secret" name="notify_phone_url" autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="{{ 'saved' if has_phone else 'for example https://ntfy.sh/a-name-only-you-know' }}"></label>
+    {% if has_phone %}<label><input type="checkbox" name="notify_phone_url_clear"> Forget it</label>{% endif %}
+    <p class="small">The title and verdict are sent to that address. On ntfy.sh anyone who guesses the name can read them, so pick a long one.</p>
+    <label class="set-field">Web address to tell <input type="text" class="secret" name="notify_webhook_url" autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="{{ 'saved' if has_webhook else 'none' }}"></label>
+    {% if has_webhook %}<label><input type="checkbox" name="notify_webhook_url_clear"> Forget it</label>{% endif %}
+    <label class="set-field">Discord webhook <input type="text" class="secret" name="notify_discord_url" autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="{{ 'saved' if has_discord else 'none' }}"></label>
+    {% if has_discord %}<label><input type="checkbox" name="notify_discord_url_clear"> Forget it</label>{% endif %}
+    <h3>Tell me about</h3>
+    {{ picks('notify_on', s.notify_on, verdicts.keys() | list, verdicts) }}
+  </section>
+
+  <div class="buttons"><button class="big primary" type="submit">Save changes</button></div>
+  <p class="small">The theme is chosen at the top of any page. The password and the port are set in your setup file.</p>
+</form>
+{% endblock %}

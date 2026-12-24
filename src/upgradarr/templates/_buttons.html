@@ -1,0 +1,50 @@
+{% macro decision_buttons(item) %}
+  {% set space = item.detail.space if item.detail.space is mapping else {} %}
+  {% set says_full = (item.detail.blocked_reasons or []) | join(' ') | lower %}
+  {% set no_room = space.fits is sameas false or ('free space' in says_full and space.fits is not sameas true) %}
+  {% if no_room %}
+  <p><span class="chip chip-bad">no room</span> <b>{{ space.text or 'The app says there is not enough free space.' }}</b>
+    Import anyway is switched off, because an import that runs out of room can fail after your existing file has been removed. Free up space, then press “Check the queues now”.</p>
+  {% elif space.text %}
+  <p class="small"><span class="chip chip-good">room</span> {{ space.text }}</p>
+  {% endif %}
+  {% set others = (copies or {}).get(item.id, 0) %}
+  {% if can_press and others %}
+  <form class="scan" method="post" action="{{ url_for('keep', check_id=item.id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button type="submit">Keep this one, reject the other {{ others if others > 1 else 'copy' }}</button>
+    <span class="small">{{ others + 1 }} copies of this are waiting. This one stays for you to import.{% if deletes_rejected %} <b>The others are deleted for good.</b>{% endif %}</span>
+  </form>
+  {% endif %}
+  {% if can_press %}
+  <div class="buttons">
+    {% set import_first = item.verdict in good_verdicts and not no_room %}
+    {% if not no_room %}
+    <form method="post" action="{{ url_for('release', check_id=item.id) }}"{% if not import_first %} class="second"{% endif %}>
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="big{% if import_first %} primary{% endif %}" type="submit">{{ 'Import it' if item.verdict in good_verdicts else 'Import anyway' }}{% if item.old_path %} (replaces your file){% endif %}</button>
+    </form>
+    {% endif %}
+    <form method="post" action="{{ url_for('reject', check_id=item.id) }}"{% if import_first %} class="second"{% endif %}>
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="big{% if not import_first %} primary{% endif %}" type="submit">Reject and search again</button>
+    </form>
+    <form method="post" action="{{ url_for('reject', check_id=item.id) }}" class="second">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="search" value="0">
+      <button class="big" type="submit">Reject, don't search again</button>
+    </form>
+    {% if item.state == 'held' %}
+    <form method="post" action="{{ url_for('reject', check_id=item.id) }}" class="second">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="search" value="0">
+      <input type="hidden" name="blocklist" value="1">
+      <button class="big" type="submit">Blocklist, don't search</button>
+    </form>
+    {% endif %}
+  </div>
+  <p class="small">{% if item.state == 'blocked' %}Both Reject buttons blocklist this release, take it out of the queue and remove the download from your downloads folder. <b>Search again</b> then looks for another release; <b>don't search again</b> stops there.{% else %}<b>Reject and search again</b> blocklists this release and looks for another one. <b>Reject, don't search again</b> simply leaves it un-imported, so it could be grabbed again one day. <b>Blocklist, don't search</b> bans this release for good and does not look for another. {% if deletes_rejected %}<b>Each of these also deletes this download from your downloads folder. That cannot be undone.</b>{% else %}Afterwards the download stays in your downloads folder until you remove it in your download client.{% endif %}{% endif %}{% if item.old_path %} Either way your existing file stays.{% endif %}</p>
+  {% else %}
+  <p class="small">The buttons are switched off. To use them, set <code>manual_override: true</code> in <code>config.yml</code> and restart Upgradarr. You can still decide by hand in the app under Activity → Queue.</p>
+  {% endif %}
+{% endmacro %}

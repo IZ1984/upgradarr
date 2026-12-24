@@ -1,0 +1,110 @@
+# Upgradarr settings. Lines starting with # are notes and are ignored.
+# After changing this file, restart the Upgradarr container.
+
+# ---------------------------------------------------------------------------
+# What Upgradarr is allowed to do
+# ---------------------------------------------------------------------------
+# report : only measure and report. Changes nothing anywhere. Start here.
+# hold   : also tell Radarr/Sonarr to set aside a bad download and wait for you.
+# reject : also blocklist the worst downloads and search again without asking.
+# hold and reject need the SABnzbd script (see the README).
+mode: report
+
+# While dry_run is true, hold and reject only write down what they WOULD have done.
+# Leave it on until you have watched the results for a while and agree with them.
+dry_run: true
+
+# Skip the password for people on your own home network (private addresses such as 192.168.x.x),
+# the same idea as "Disabled for Local Addresses" in Radarr and Sonarr. The password is still asked
+# from anywhere else, behind a reverse proxy, and when the page is opened through an internet name.
+# Leave this false if other people use your network.
+auth_skip_local: false
+
+# Your own buttons. Radarr and Sonarr sometimes finish a download and then refuse to import it
+# ("Not an upgrade", "Not a Custom Format upgrade"...). Upgradarr lists those under "Waiting for you"
+# with both files side by side. With manual_override: true the two buttons there work:
+#   Import anyway           : asks the app to import it, replacing your existing file
+#   Reject and search again : asks the app to blocklist that release and look for another
+#   Reject, don't search again : asks the app to blocklist it and remove the download, and stop there
+# Nothing is ever sent unless you press a button. With false, Upgradarr shows the comparison only.
+manual_override: false
+
+# How often to look in the Radarr/Sonarr queues for such downloads, in minutes. 0 switches it off.
+queue_check_minutes: 5
+
+# Verdicts that make Upgradarr hold a download (hold and reject modes).
+# Choose from: downgrade, suspicious, different_cut, sidegrade, equal_smaller
+hold_on: [downgrade, suspicious, different_cut]
+
+# Extra reasons to hold, whatever the verdict. Choose from:
+# loses_commentary, loses_audio_language, loses_subtitles, loses_forced_subtitles,
+# loses_chapters, pal_speedup, dv_no_fallback, dv_layer_dropped
+hold_on_flags: []
+
+# true = in hold mode, EVERY download that would replace a file you already have waits for your
+# decision, good verdict or bad. Brand-new films and episodes are never held.
+hold_replacements: false
+
+# OFF by default. List your completed-downloads folder here and a Reject button on a HELD
+# download also deletes that download from the folder, for good. Without it, a rejected held
+# download stays there until you remove it in your download client.
+# Only folders listed here can ever be deleted from, and only when you press Reject.
+# The folder must be mounted read-write. Never list your library.
+# Example: delete_rejected_from: [/downloads/complete]
+delete_rejected_from: []
+
+# Verdicts that reject mode blocklists without asking. Only used when mode is reject.
+reject_on: [suspicious]
+
+# Languages you care about when counting lost audio and subtitle tracks,
+# as three-letter codes, for example [eng] or [eng, fra]. Empty means every language counts.
+languages: []
+
+# ---------------------------------------------------------------------------
+# Your Radarr and Sonarr
+# ---------------------------------------------------------------------------
+# url     : the address as THIS container reaches the app.
+# api_key : from the app, Settings -> General -> API Key. Or write auto: Upgradarr then reads the key
+#           from the app itself. That works when the app does not ask local addresses to sign in
+#           (Settings -> General -> Authentication Required: "Disabled for Local Addresses").
+# The name is used in the webhook address: http://<this-host>:7373/hook/arr/<name>
+instances: []
+#  - name: radarr
+#    type: radarr
+#    url: http://radarr:7878
+#    api_key: "paste-the-key-here"
+#  - name: sonarr
+#    type: sonarr
+#    url: http://sonarr:8989
+#    api_key: "paste-the-key-here"
+#    # Only needed when this container sees the library under a different path than the app does:
+#    # path_maps:
+#    #   - from: /tv
+#    #     to: /media/tv
+
+# Only needed when this container sees the downloads folder under a different path than SABnzbd does.
+download_path_maps: []
+#  - from: /downloads
+#    to: /data/downloads
+
+# ---------------------------------------------------------------------------
+# Notifications (optional)
+# ---------------------------------------------------------------------------
+notify_on: [downgrade, suspicious, different_cut]
+notify_discord_url: ""
+notify_webhook_url: ""
+
+# ---------------------------------------------------------------------------
+# Fine tuning (optional)
+# ---------------------------------------------------------------------------
+# Any threshold can be changed here. The full list with the defaults is in
+# src/upgradarr/rules.py, and DESIGN.md explains each one. Example:
+# rules:
+#   different_cut_seconds: 60
+#   crf_same_max: {"2160": 15}
+rules: {}
+
+# MediaInfo is a second reader: its usual report for both files is shown on the comparison
+# page, with a note where it differs from Upgradarr's own reading. It never changes a verdict.
+# The container has it built in. Write "off" to switch the report off.
+mediainfo: mediainfo

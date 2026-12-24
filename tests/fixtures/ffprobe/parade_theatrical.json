@@ -1,0 +1,150 @@
+{
+ "probe": {
+  "streams": [
+   {
+    "codec_name": "h264",
+    "codec_type": "video",
+    "profile": "High",
+    "width": 1920,
+    "height": 1080,
+    "pix_fmt": "yuv420p",
+    "color_transfer": "bt709",
+    "r_frame_rate": "24000/1001",
+    "avg_frame_rate": "24000/1001",
+    "field_order": "progressive",
+    "disposition": {
+     "default": 1,
+     "attached_pic": 0
+    },
+    "tags": {
+     "BPS": "28000000",
+     "DURATION": "01:52:12.000000000",
+     "NUMBER_OF_BYTES": "23562000000",
+     "_STATISTICS_WRITING_APP": "mkvmerge v80.0",
+     "_STATISTICS_TAGS": "BPS DURATION NUMBER_OF_BYTES"
+    },
+    "index": 0
+   },
+   {
+    "codec_name": "dts",
+    "codec_type": "audio",
+    "channels": 6,
+    "channel_layout": "5.1(side)",
+    "sample_rate": "48000",
+    "disposition": {
+     "default": 1,
+     "comment": 0
+    },
+    "tags": {
+     "language": "eng",
+     "BPS": "3600000",
+     "DURATION": "01:52:12.000000000",
+     "NUMBER_OF_BYTES": "3029400000"
+    },
+    "profile": "DTS-HD MA",
+    "index": 1
+   },
+   {
+    "codec_name": "hdmv_pgs_subtitle",
+    "codec_type": "subtitle",
+    "disposition": {
+     "default": 0,
+     "forced": 0,
+     "hearing_impaired": 0
+    },
+    "tags": {
+     "language": "eng"
+    },
+    "index": 2
+   }
+  ],
+  "chapters": [
+   {
+    "id": 0,
+    "start_time": "0.000000"
+   },
+   {
+    "id": 1,
+    "start_time": "374.000000"
+   },
+   {
+    "id": 2,
+    "start_time": "748.000000"
+   },
+   {
+    "id": 3,
+    "start_time": "1122.000000"
+   },
+   {
+    "id": 4,
+    "start_time": "1496.000000"
+   },
+   {
+    "id": 5,
+    "start_time": "1870.000000"
+   },
+   {
+    "id": 6,
+    "start_time": "2244.000000"
+   },
+   {
+    "id": 7,
+    "start_time": "2618.000000"
+   },
+   {
+    "id": 8,
+    "start_time": "2992.000000"
+   },
+   {
+    "id": 9,
+    "start_time": "3366.000000"
+   },
+   {
+    "id": 10,
+    "start_time": "3740.000000"
+   },
+   {
+    "id": 11,
+    "start_time": "4114.000000"
+   },
+   {
+    "id": 12,
+    "start_time": "4488.000000"
+   },
+   {
+    "id": 13,
+    "start_time": "4862.000000"
+   },
+   {
+    "id": 14,
+    "start_time": "5236.000000"
+   },
+   {
+    "id": 15,
+    "start_time": "5610.000000"
+   },
+   {
+    "id": 16,
+    "start_time": "5984.000000"
+   },
+   {
+    "id": 17,
+    "start_time": "6358.000000"
+   }
+  ],
+  "format": {
+   "filename": "/media/film.mkv",
+   "nb_streams": 3,
+   "format_name": "matroska,webm",
+   "duration": "6732.000000",
+   "size": "26644582800",
+   "bit_rate": "31663200",
+   "tags": {}
+  }
+ },
+ "frames": {
+  "frames": []
+ },
+ "encoder_text": null,
+ "size": 26644582800
+}

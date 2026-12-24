@@ -1,0 +1,53 @@
+{
+ "probe": {
+  "streams": [
+   {
+    "codec_name": "mp3",
+    "codec_type": "audio",
+    "channels": 2,
+    "channel_layout": "stereo",
+    "sample_rate": "48000",
+    "disposition": {
+     "default": 1,
+     "comment": 0
+    },
+    "tags": {
+     "language": "eng",
+     "BPS": "320000",
+     "DURATION": "01:42:00.000000000",
+     "NUMBER_OF_BYTES": "244800000"
+    },
+    "index": 0
+   },
+   {
+    "codec_name": "mjpeg",
+    "codec_type": "video",
+    "width": 600,
+    "height": 900,
+    "disposition": {
+     "default": 0,
+     "attached_pic": 1
+    },
+    "tags": {
+     "filename": "cover.jpg"
+    },
+    "index": 1
+   }
+  ],
+  "chapters": [],
+  "format": {
+   "filename": "/media/film.mkv",
+   "nb_streams": 2,
+   "format_name": "matroska,webm",
+   "duration": "6120.000000",
+   "size": "245289600",
+   "bit_rate": "320640",
+   "tags": {}
+  }
+ },
+ "frames": {
+  "frames": []
+ },
+ "encoder_text": null,
+ "size": 245289600
+}

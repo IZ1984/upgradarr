@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Library · {{ app_name }}{% endblock %}
+{% block content %}
+{% if working %}<meta http-equiv="refresh" content="10">{% endif %}
+<h1>Your library</h1>
+<p>Every film and episode you already have, with its stars. Nothing here changes a file.</p>
+<form method="post" action="{{ url_for('library_scan') }}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <button class="big" {% if working %}disabled{% endif %}>{{ 'Reading your library…' if working else ('Read it again' if data else 'Read my library') }}</button>
+  {% if data %}<span class="small">Last read {{ data.created | when }} · {{ data.rows | length }} files</span>{% endif %}
+</form>
+{% for problem in (data.problems if data else []) %}<p class="card notice">{{ problem }}</p>{% endfor %}
+{% if data %}
+<div class="kinds">
+  {% for value, label in (('', 'All'), ('radarr', 'Films (Radarr)'), ('sonarr', 'TV (Sonarr)')) %}
+  <a class="button" {% if kind == value %}aria-current="true"{% endif %} href="{{ url_for('library', **dict(state, kind=value, series='', season='')) }}">{{ label }}</a>
+  {% endfor %}
+</div>
+<form method="get" action="{{ url_for('library') }}" class="find">
+  <input type="hidden" name="kind" value="{{ kind }}">
+  <input type="search" name="q" value="{{ q }}" aria-label="Search" placeholder="Search name, 720p, h264, eng…">
+  {% if kind != 'radarr' %}
+  <select name="series" aria-label="Series" data-autosubmit><option value="">All series</option>{% for name in shows %}<option value="{{ name }}" {% if name == series %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+  {% if series %}<select name="season" aria-label="Season" data-autosubmit><option value="">All seasons</option>{% for n in seasons %}<option value="{{ n }}" {% if n == season %}selected{% endif %}>{{ 'Specials' if n == '0' else 'Season ' ~ n }}</option>{% endfor %}</select>{% endif %}
+  {% endif %}
+  <select name="drive" aria-label="Drive"><option value="">All drives</option>{% for d in drives %}<option value="{{ d }}" {% if d == drive %}selected{% endif %}>{{ d }}</option>{% endfor %}</select>
+  <input type="hidden" name="sort" value="{{ sort }}">
+  <div class="filters">{% for name, f in filters.items() %}
+    <select name="{{ name }}" aria-label="{{ f[0] }}" data-autosubmit><option value="">{{ f[0] }}</option>{% for value, label in f[1] %}<option value="{{ value }}" {% if state[name] == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>{% endfor %}
+    <a class="button" href="{{ url_for('library', kind=kind) }}">Clear filters</a>
+  </div>
+  <button class="big">Show</button>
+  <a class="button" href="{{ url_for('library_csv', **state) }}">Save as spreadsheet</a>
+</form>
+<p class="small">{{ total }} files match{% if total > rows | length %}; showing the first {{ rows | length }}. Search or pick a drive to narrow them{% endif %}.</p>
+{% if state['match'] %}<p class="card notice">These are films whose folder name disagrees with the title Radarr matched. Some will be fine. Press Fix match on a wrong one to choose the right film.</p>{% endif %}
+<p class="small">Press a heading to sort by it, and again to turn it round.</p>
+<div class="table-scroll"><table class="library">
+  <thead><tr>{% for key, label in columns %}
+    <th {% if sort.lstrip('-') == key %}aria-sort="{{ 'descending' if sort.startswith('-') else 'ascending' }}"{% endif %}><a href="{{ url_for('library', **dict(state, sort=next_sort(key, sort))) }}">{{ label }}{% if sort == key %} ▲{% elif sort == '-' ~ key %} ▼{% else %} ↕{% endif %}</a></th>{% endfor %}
+  </tr></thead>
+  <tbody>{% for r in rows %}
+  <tr>
+    <td class="q-mini">{% if r.stars %}{{ '★' * r.stars }}<span>{{ '★' * (5 - r.stars) }}</span>{% else %}?{% endif %}</td>
+    <td class="t-title">{% if r.media %}<img class="poster" src="{{ url_for('poster', name=r.app, media_id=r.media) }}" alt="" width="46" height="69" loading="lazy">{% endif %}<a href="{{ url_for('library_file', key=r.key) }}">{{ r.title }}</a><br><span class="small path">{{ r.path }}</span>{% if state['match'] %}<br><a class="button" href="{{ url_for('library_match', key=r.key) }}">Fix match</a>{% endif %}</td>
+    <td class="t-tight">{{ r.score if r.score is not none else '' }}</td>
+    <td class="t-tight"><b>{{ r.quality }}</b></td>
+    <td class="t-tight">{{ r.resolution }} {{ r.hdr }}<br><span class="small">{{ r.video }} {{ r.bitrate_text }}</span></td>
+    <td>{{ r.audio }}<br><span class="small" title="Sound: {{ r.audio_languages }} · Subtitles: {{ r.subtitles }}">{{ r.audio_languages | languages }}{% if r.subtitles %}<br>Subs: {{ r.subtitles | languages }}{% endif %}</span></td>
+    <td class="t-tight">{{ r.size_text }}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% endif %}
+{% endblock %}

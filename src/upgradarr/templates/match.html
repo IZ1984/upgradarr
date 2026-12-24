@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Fix match · {{ app_name }}{% endblock %}
+{% block content %}
+<p><a class="button" href="{{ url_for('library', match='odd') }}">Back to the library</a></p>
+<h1>Fix match</h1>
+<p>Radarr calls this <b>{{ row.title }}</b></p>
+<p class="small path">{{ row.path }}</p>
+{% if message %}<p class="card notice">{{ message }}</p>{% endif %}
+{% if not can_fix %}<p class="card notice">Upgradarr is not allowed to change anything in Radarr in its present mode.</p>{% endif %}
+<form method="get" action="{{ url_for('library_match') }}" class="find">
+  <input type="hidden" name="key" value="{{ row.key }}">
+  <input type="search" name="term" value="{{ term }}" aria-label="Film name">
+  <button class="big">Search</button>
+</form>
+{% if problem %}<p class="card notice">{{ problem }}</p>{% endif %}
+{% for c in found %}
+<article class="card">
+  {% if c.poster %}<img class="poster big-poster" src="{{ c.poster }}" alt="" width="150" height="225" loading="lazy" referrerpolicy="no-referrer">{% endif %}
+  <h2>{{ c.title }} ({{ c.year }})</h2>
+  <p class="small">{% if c.runtime %}{{ c.runtime }} min · {% endif %}{{ c.language }}</p>
+  <p>{{ c.overview }}</p>
+  {% if c.listed %}<p class="small"><b>Radarr already lists this one.</b></p>
+  {% elif can_fix %}
+  <form method="post" action="{{ url_for('library_match_fix') }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="key" value="{{ row.key }}">
+    <input type="hidden" name="term" value="{{ term }}">
+    <input type="hidden" name="tmdb" value="{{ c.tmdb }}">
+    <label><input type="checkbox" name="confirm" value="yes" required> Yes, this is the film in that folder</label>
+    <button class="big">Use this one</button>
+  </form>
+  {% endif %}
+</article>
+{% else %}{% if not problem %}<p>Nothing found. Try another name.</p>{% endif %}{% endfor %}
+<p class="small">Radarr's entry for the wrong title is taken out of its list and the right one is added on the same folder. No file is deleted or moved, and no new search for downloads is started.</p>
+{% endblock %}

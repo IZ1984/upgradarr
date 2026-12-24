@@ -1,0 +1,185 @@
+{
+ "probe": {
+  "streams": [
+   {
+    "codec_name": "hevc",
+    "codec_type": "video",
+    "profile": "Main 10",
+    "width": 3840,
+    "height": 2160,
+    "pix_fmt": "yuv420p10le",
+    "color_transfer": "smpte2084",
+    "r_frame_rate": "24000/1001",
+    "avg_frame_rate": "24000/1001",
+    "field_order": "progressive",
+    "disposition": {
+     "default": 1,
+     "attached_pic": 0
+    },
+    "tags": {
+     "BPS": "22000000",
+     "DURATION": "01:42:00.000000000",
+     "NUMBER_OF_BYTES": "16830000000",
+     "_STATISTICS_WRITING_APP": "mkvmerge v80.0",
+     "_STATISTICS_TAGS": "BPS DURATION NUMBER_OF_BYTES"
+    },
+    "side_data_list": [
+     {
+      "side_data_type": "Mastering display metadata"
+     },
+     {
+      "side_data_type": "Content light level metadata",
+      "max_content": 1000,
+      "max_average": 400
+     }
+    ],
+    "index": 0
+   },
+   {
+    "codec_name": "truehd",
+    "codec_type": "audio",
+    "channels": 8,
+    "channel_layout": "7.1",
+    "sample_rate": "48000",
+    "disposition": {
+     "default": 1,
+     "comment": 0
+    },
+    "tags": {
+     "language": "eng",
+     "title": "TrueHD Atmos 7.1",
+     "BPS": "4500000",
+     "DURATION": "01:42:00.000000000",
+     "NUMBER_OF_BYTES": "3442500000"
+    },
+    "profile": "Dolby TrueHD + Dolby Atmos",
+    "index": 1
+   },
+   {
+    "codec_name": "hdmv_pgs_subtitle",
+    "codec_type": "subtitle",
+    "disposition": {
+     "default": 0,
+     "forced": 0,
+     "hearing_impaired": 0
+    },
+    "tags": {
+     "language": "eng"
+    },
+    "index": 2
+   }
+  ],
+  "chapters": [
+   {
+    "id": 0,
+    "start_time": "0.000000"
+   },
+   {
+    "id": 1,
+    "start_time": "255.000000"
+   },
+   {
+    "id": 2,
+    "start_time": "510.000000"
+   },
+   {
+    "id": 3,
+    "start_time": "765.000000"
+   },
+   {
+    "id": 4,
+    "start_time": "1020.000000"
+   },
+   {
+    "id": 5,
+    "start_time": "1275.000000"
+   },
+   {
+    "id": 6,
+    "start_time": "1530.000000"
+   },
+   {
+    "id": 7,
+    "start_time": "1785.000000"
+   },
+   {
+    "id": 8,
+    "start_time": "2040.000000"
+   },
+   {
+    "id": 9,
+    "start_time": "2295.000000"
+   },
+   {
+    "id": 10,
+    "start_time": "2550.000000"
+   },
+   {
+    "id": 11,
+    "start_time": "2805.000000"
+   },
+   {
+    "id": 12,
+    "start_time": "3060.000000"
+   },
+   {
+    "id": 13,
+    "start_time": "3315.000000"
+   },
+   {
+    "id": 14,
+    "start_time": "3570.000000"
+   },
+   {
+    "id": 15,
+    "start_time": "3825.000000"
+   },
+   {
+    "id": 16,
+    "start_time": "4080.000000"
+   },
+   {
+    "id": 17,
+    "start_time": "4335.000000"
+   },
+   {
+    "id": 18,
+    "start_time": "4590.000000"
+   },
+   {
+    "id": 19,
+    "start_time": "4845.000000"
+   },
+   {
+    "id": 20,
+    "start_time": "5100.000000"
+   },
+   {
+    "id": 21,
+    "start_time": "5355.000000"
+   },
+   {
+    "id": 22,
+    "start_time": "5610.000000"
+   },
+   {
+    "id": 23,
+    "start_time": "5865.000000"
+   }
+  ],
+  "format": {
+   "filename": "/media/film.mkv",
+   "nb_streams": 3,
+   "format_name": "matroska,webm",
+   "duration": "6120.000000",
+   "size": "20313045000",
+   "bit_rate": "26553000",
+   "tags": {}
+  }
+ },
+ "frames": {
+  "frames": []
+ },
+ "encoder_text": "x265 (build 199) - 3.5+1-f0c1022b6:[Linux][GCC 11.2.0][64 bit] 10bit - H.265/HEVC codec - Copyright 2013-2018 (c) Multicoreware, Inc - http://x265.org - options: cpuid=1111039 frame-threads=4 wpp no-pmode no-pme no-psnr no-ssim log-level=2 bitdepth=10 fps=24000/1001 input-res=3840x2160 level-idc=51 high-tier=1 ref=4 no-allow-non-conformance repeat-headers bframes=8 rc-lookahead=60 crf=20.0 qcomp=0.60 aq-mode=3 aq-strength=1.00 psy-rd=2.00 psy-rdoq=1.00 deblock=-3:-3 no-sao selective-sao=0 hdr10 hdr10-opt",
+ "size": 20313045000
+}

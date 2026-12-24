@@ -1,0 +1,20 @@
+<section class="card">
+  <h2>Quality breakdown</h2>
+  <div class="q-pair">
+  {% for q, label in sides %}
+    <div class="q-side">
+      <h3>{{ label }}</h3>
+      {% if not q %}<p class="small">The file was not there to read.</p>{% else %}
+      <p class="q-stars" aria-label="{{ q.stars }} out of 5">{{ '★' * q.stars }}<span>{{ '★' * (5 - q.stars) }}</span> {{ q.word }}</p>
+      <p><b>{{ q.verdict }}</b></p>
+      <h4>The big picture</h4>
+      <table><tbody>{% for name, value, meaning in q.picture %}<tr><th>{{ name }}</th><td><b>{{ value }}</b>{% if meaning %}<br><span class="small">{{ meaning }}</span>{% endif %}</td></tr>{% endfor %}</tbody></table>
+      {% if q.good %}<h4>What is good</h4><ul class="reasons">{% for name, why in q.good %}<li><b>{{ name }}</b>: {{ why }}</li>{% endfor %}</ul>{% endif %}
+      {% if q.less %}<h4>What is less ideal</h4><ul class="reasons">{% for line in q.less %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
+      {% if not q.encoder %}<p class="small">This file carries no encoder settings (usual for streaming downloads), so there are none to judge.</p>{% endif %}
+      {% endif %}
+    </div>
+  {% endfor %}
+  </div>
+  <p class="small">Stars and wording are rules of thumb from the numbers in the file. They do not change the verdict.</p>
+</section>

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ row.title }} · {{ app_name }}{% endblock %}
+{% block content %}
+<p><a class="button" href="{{ url_for('library') }}">Back to the library</a></p>
+{% if row.media %}<img class="poster big-poster" src="{{ url_for('poster', name=row.app, media_id=row.media) }}" alt="" width="150" height="225">{% endif %}
+<h1>{{ row.title }}</h1>
+<p class="small">{{ row.path }}</p>
+{% if row.kind == 'radarr' %}<p><a class="button" href="{{ url_for('library_match', key=row.key) }}">Wrong film? Fix match</a></p>{% endif %}
+{% with sides = [(quality, 'The file you have')] %}{% include "_quality.html" %}{% endwith %}
+{% endblock %}

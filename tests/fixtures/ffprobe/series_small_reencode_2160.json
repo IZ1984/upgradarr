@@ -1,0 +1,106 @@
+{
+ "probe": {
+  "streams": [
+   {
+    "codec_name": "hevc",
+    "codec_type": "video",
+    "profile": "Main 10",
+    "width": 3840,
+    "height": 2160,
+    "pix_fmt": "yuv420p10le",
+    "color_transfer": "smpte2084",
+    "r_frame_rate": "24000/1001",
+    "avg_frame_rate": "24000/1001",
+    "field_order": "progressive",
+    "disposition": {
+     "default": 1,
+     "attached_pic": 0
+    },
+    "tags": {
+     "BPS": "4400000",
+     "DURATION": "00:38:00.000000000",
+     "NUMBER_OF_BYTES": "1254000000",
+     "_STATISTICS_WRITING_APP": "mkvmerge v80.0",
+     "_STATISTICS_TAGS": "BPS DURATION NUMBER_OF_BYTES"
+    },
+    "side_data_list": [
+     {
+      "side_data_type": "DOVI configuration record",
+      "dv_version_major": 1,
+      "dv_version_minor": 0,
+      "dv_profile": 8,
+      "dv_level": 6,
+      "rpu_present_flag": 1,
+      "el_present_flag": 0,
+      "bl_present_flag": 1,
+      "dv_bl_signal_compatibility_id": 1
+     },
+     {
+      "side_data_type": "Mastering display metadata"
+     },
+     {
+      "side_data_type": "Content light level metadata",
+      "max_content": 1000,
+      "max_average": 400
+     }
+    ],
+    "index": 0
+   },
+   {
+    "codec_name": "eac3",
+    "codec_type": "audio",
+    "channels": 6,
+    "channel_layout": "5.1(side)",
+    "sample_rate": "48000",
+    "disposition": {
+     "default": 1,
+     "comment": 0
+    },
+    "tags": {
+     "language": "eng",
+     "BPS": "640000",
+     "DURATION": "00:38:00.000000000",
+     "NUMBER_OF_BYTES": "182400000"
+    },
+    "profile": "Dolby Digital Plus + Dolby Atmos",
+    "index": 1
+   },
+   {
+    "codec_name": "hdmv_pgs_subtitle",
+    "codec_type": "subtitle",
+    "disposition": {
+     "default": 0,
+     "forced": 0,
+     "hearing_impaired": 0
+    },
+    "tags": {
+     "language": "eng"
+    },
+    "index": 2
+   }
+  ],
+  "chapters": [],
+  "format": {
+   "filename": "/media/film.mkv",
+   "nb_streams": 3,
+   "format_name": "matroska,webm",
+   "duration": "2280.000000",
+   "size": "1439272800",
+   "bit_rate": "5050080",
+   "tags": {}
+  }
+ },
+ "frames": {
+  "frames": [
+   {
+    "side_data_list": [
+     {
+      "side_data_type": "Dolby Vision RPU Data"
+     }
+    ]
+   }
+  ]
+ },
+ "encoder_text": "x265 (build 199) - 3.5+1-f0c1022b6:[Linux][GCC 11.2.0][64 bit] 10bit - H.265/HEVC codec - Copyright 2013-2018 (c) Multicoreware, Inc - http://x265.org - options: cpuid=1111039 frame-threads=4 wpp no-pmode no-pme no-psnr no-ssim log-level=2 bitdepth=10 fps=24000/1001 input-res=3840x2160 level-idc=51 high-tier=1 ref=4 no-allow-non-conformance repeat-headers bframes=8 rc-lookahead=60 bitrate=4400 rc=abr qcomp=0.60 aq-mode=3 aq-strength=1.00 psy-rd=2.00 psy-rdoq=1.00 deblock=-3:-3 no-sao selective-sao=0 hdr10 hdr10-opt",
+ "size": 1439272800
+}

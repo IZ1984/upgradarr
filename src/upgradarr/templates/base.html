@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-theme="gold">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ brand_logo or url_for('static', filename='logo.svg', v=version) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css', v=version) }}">
+  <script src="{{ url_for('static', filename='theme.js', v=version) }}"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="{{ url_for('index') }}">
+    {% if brand_logo %}<img class="zlogo" src="{{ brand_logo }}" alt="">{% else %}<svg class="zlogo" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 36L32 18L50 36M14 50L32 32L50 50" stroke-width="7"/></svg>{% endif %}
+    <span class="brand-title">Upgrad<span>arr</span></span>
+  </a>
+  <nav>
+    <a href="{{ url_for('index') }}">Checks</a>
+    <a href="{{ url_for('library') }}">Library</a>
+    <a href="{{ url_for('status') }}">Status</a>
+    <a href="{{ url_for('settings_show') }}">Settings</a>
+  </nav>
+  <label class="theme">Theme
+    <select id="theme-select" aria-label="Theme">
+      {% for key, label in themes %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+    </select>
+  </label>
+</header>
+<div class="mode mode-{{ mode_tone }}">{{ mode_text }}</div>
+<main>
+{% block content %}{% endblock %}
+</main>
+<footer>
+  <p class="foot">{% if brand_logo %}<img class="zlogo" src="{{ brand_logo }}" alt="">{% else %}<svg class="zlogo" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 36L32 18L50 36M14 50L32 32L50 50" stroke-width="7"/></svg>{% endif %} {% if brand_name %}Brought to you by <b>{{ brand_name }}</b> · {% endif %}{{ app_name }} v{{ version }}</p>
+  <p>It measures files. It cannot see the picture, so treat a verdict as a strong second opinion.</p>
+</footer>
+</body>
+</html>

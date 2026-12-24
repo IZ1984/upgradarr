@@ -1,0 +1,63 @@
+{
+ "probe": {
+  "streams": [
+   {
+    "codec_name": "hevc",
+    "codec_type": "video",
+    "profile": "Main 10",
+    "width": 3840,
+    "height": 2160,
+    "pix_fmt": "yuv420p10le",
+    "color_transfer": "bt709",
+    "r_frame_rate": "24000/1001",
+    "avg_frame_rate": "24000/1001",
+    "field_order": "progressive",
+    "disposition": {
+     "default": 1,
+     "attached_pic": 0
+    },
+    "tags": {
+     "BPS": "900000",
+     "DURATION": "01:42:00.000000000",
+     "NUMBER_OF_BYTES": "688500000",
+     "_STATISTICS_WRITING_APP": "mkvmerge v80.0",
+     "_STATISTICS_TAGS": "BPS DURATION NUMBER_OF_BYTES"
+    },
+    "index": 0
+   },
+   {
+    "codec_name": "aac",
+    "codec_type": "audio",
+    "channels": 2,
+    "channel_layout": "stereo",
+    "sample_rate": "48000",
+    "disposition": {
+     "default": 1,
+     "comment": 0
+    },
+    "tags": {
+     "language": "eng",
+     "BPS": "128000",
+     "DURATION": "01:42:00.000000000",
+     "NUMBER_OF_BYTES": "97920000"
+    },
+    "index": 1
+   }
+  ],
+  "chapters": [],
+  "format": {
+   "filename": "/media/film.mkv",
+   "nb_streams": 2,
+   "format_name": "matroska,webm",
+   "duration": "6120.000000",
+   "size": "787992840",
+   "bit_rate": "1030056",
+   "tags": {}
+  }
+ },
+ "frames": {
+  "frames": []
+ },
+ "encoder_text": null,
+ "size": 787992840
+}
