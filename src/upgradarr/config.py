@@ -52,6 +52,9 @@ class Config:
     sabnzbd_api_key: str = ""
     languages: list[str] = field(default_factory=list)
     bitrate_percent: int = 20       # how much more or less video bitrate counts as better or worse
+    prefer_groups: list[str] = field(default_factory=list)    # release groups, best first
+    prefer_words: list[str] = field(default_factory=list)     # words in the name, most important first
+    avoid_words: list[str] = field(default_factory=list)
     instances: list[InstanceConfig] = field(default_factory=list)
     download_path_maps: list[tuple[str, str]] = field(default_factory=list)
     rules: dict[str, Any] = field(default_factory=lambda: merge_rules(None))
@@ -140,6 +143,12 @@ def _folder_list(value: Any, name: str) -> list[str]:
     return folders
 
 
+def _words(value: Any) -> list[str]:
+    """A list of names as typed: capitals are kept, because they are shown back."""
+    items = value.split(",") if isinstance(value, str) else value or []
+    return [word for word in (str(item).strip() for item in items) if word][:100]
+
+
 def _str_list(value: Any, name: str, allowed: set[str] | None = None) -> list[str]:
     if value is None:
         return []
@@ -200,6 +209,8 @@ def load_config(path: str | None = None, env: Mapping[str, str] | None = None) -
     cfg.delete_rejected_from = _folder_list(setting("delete_rejected_from", []), "delete_rejected_from")
     cfg.notify_on = _str_list(setting("notify_on", cfg.notify_on), "notify_on", set(VERDICTS))
     cfg.languages = _str_list(setting("languages", []), "languages")
+    for name in ("prefer_groups", "prefer_words", "avoid_words"):
+        setattr(cfg, name, _words(setting(name, [])))
     cfg.bitrate_percent = _int(setting("bitrate_percent", 20), "bitrate_percent", 0, 50)
     cfg.sabnzbd_url = str(setting("sabnzbd_url", "") or "").strip().rstrip("/")
     cfg.sabnzbd_api_key = str(setting("sabnzbd_api_key", "") or "").strip()

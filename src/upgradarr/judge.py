@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from . import preferences
 from .claims import Claims, find_upscale_marker, parse_claims
 from .facts import RES_LABEL, AudioFacts, MediaFacts, VideoFacts
 from .rules import DEFAULT_RULES
@@ -54,6 +55,10 @@ class Context:
     kind: str = "movie"                      # "movie" or "episode"
     original_language: str | None = None     # three-letter code
     languages: tuple[str, ...] = ()          # languages the user cares about; empty = all
+    old_name: str | None = None              # file or release name of the existing file
+    prefer_groups: tuple[str, ...] = ()      # best first
+    prefer_words: tuple[str, ...] = ()       # most important first
+    avoid_words: tuple[str, ...] = ()
 
 
 @dataclass
@@ -627,7 +632,15 @@ def judge(new: MediaFacts | None, old: MediaFacts | None, ctx: Context | None = 
         if runtime_finding:
             findings.append(runtime_finding)
         flags.extend(runtime_flags)
+        grade, text, short = preferences.compare(ctx.release_name, ctx.old_name, ctx.prefer_groups,
+                                                 ctx.prefer_words, ctx.avoid_words)
         quality = _quality_verdict(findings, new, old, rules)
+        if grade:
+            measured_only = quality[0]
+            findings.append(Finding("preference", grade, text, short))
+            quality = _quality_verdict(findings, new, old, rules)
+            if quality[0] == "downgrade" and measured_only != "downgrade":
+                flags.append("preference_decided")       # never turned away by itself for this
 
     size_delta = None
     if old is not None and new.size is not None and old.size is not None:

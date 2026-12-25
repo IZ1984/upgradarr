@@ -314,6 +314,10 @@ page opens, and after **Import** a check says "confirmed in your library" once t
 For a message on your phone, put an [ntfy](https://ntfy.sh) topic address on the Settings page.
 The title and verdict are sent to that service.
 
+## What counts as an upgrade to you
+
+On the Settings page you can list release groups (best first), words you prefer and things you do not want. They are read from file names and settle close calls only: a clearly worse picture or sound stays worse, and a download is never rejected automatically because of them.
+
 ## SABnzbd (optional)
 
 Add SABnzbd's address and API key on the Settings page (or `UPGRADARR_SABNZBD_URL` and

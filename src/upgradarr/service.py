@@ -60,7 +60,8 @@ def decide_action(result: Result, cfg: Config, replaces: bool = False) -> str:
     if result.verdict == "could_not_check" and not hold_all:
         return "none"
     level = _CONF.get(result.confidence, 0)
-    if cfg.mode == "reject" and result.verdict in cfg.reject_on and level >= _CONF["high"]:
+    if (cfg.mode == "reject" and result.verdict in cfg.reject_on and level >= _CONF["high"]
+            and "preference_decided" not in result.flags):
         return "reject"
     if hold_all:
         return "hold"
@@ -299,11 +300,17 @@ class Engine:
                                  analysis.facts.to_dict(), analysis.raw)
         return analysis.facts, None
 
-    def _context(self, existing: dict[str, Any] | None, release_name: str | None) -> Context:
+    def _context(self, existing: dict[str, Any] | None, release_name: str | None,
+                 old_path: str = "", scene: str = "") -> Context:
         existing = existing or {}
+        old_name = " ".join(part for part in (os.path.basename(old_path or ""), scene) if part)
         return Context(release_name=release_name or None, listed_runtime=existing.get("listed_runtime"),
                        kind=existing.get("kind") or "movie", original_language=existing.get("original_language"),
-                       languages=tuple(self.cfg.languages))
+                       languages=tuple(self.cfg.languages), old_name=old_name or None, **self._taste())
+
+    def _taste(self) -> dict[str, tuple[str, ...]]:
+        return {"prefer_groups": tuple(self.cfg.prefer_groups), "prefer_words": tuple(self.cfg.prefer_words),
+                "avoid_words": tuple(self.cfg.avoid_words)}
 
     def compare_paths(self, new_path: str, old_path: str | None, release_name: str | None = None) -> tuple[Result, list[tuple[str, str, str]]]:
         """Compare two files given by path. Used by the command line."""
@@ -313,7 +320,8 @@ class Engine:
             old, error, _ = self._measure(old_path)
             old_facts = old.facts if old else None
             old_error = None if old else f"the existing file could not be measured: {error}"
-        ctx = Context(release_name=release_name or os.path.basename(new_path), languages=tuple(self.cfg.languages))
+        ctx = Context(release_name=release_name or os.path.basename(new_path), languages=tuple(self.cfg.languages),
+                      old_name=os.path.basename(old_path or "") or None, **self._taste())
         result = judge(new.facts if new else None, old_facts, ctx, with_bitrate_percent(self.cfg.rules, self.cfg.bitrate_percent),
                        new_error=new_error, new_unreadable=unreadable, old_error=old_error)
         return result, fact_rows(new.facts if new else None, old_facts, ctx)
@@ -452,7 +460,7 @@ class Engine:
             old_error = ("the file it replaced was gone before Upgradarr could measure it. Turn on the On Grab "
                          "event in the webhook, or set a Recycling Bin folder in the app.")
 
-        ctx = self._context(existing, release_name)
+        ctx = self._context(existing, release_name, old_path)
         result = judge(new.facts if new else None, old_facts, ctx, with_bitrate_percent(self.cfg.rules, self.cfg.bitrate_percent),
                        new_error=new_error, new_unreadable=unreadable, old_error=old_error)
         extra: dict[str, Any] = {}
@@ -548,7 +556,8 @@ class Engine:
                 old_facts, old_error = (None, lookup_error)
                 if existing and existing.get("path"):
                     old_facts, old_error = self._old_facts(instance, existing)
-                ctx = self._context(existing, release_name)
+                ctx = self._context(existing, release_name, (existing or {}).get("path") or "",
+                                    (existing or {}).get("scene") or "")
                 result = judge(new.facts if new else None, old_facts, ctx, with_bitrate_percent(self.cfg.rules, self.cfg.bitrate_percent),
                                new_error=new_error, new_unreadable=unreadable, old_error=old_error)
                 inst = self.cfg.instance(instance)

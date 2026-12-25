@@ -15,7 +15,7 @@ import os
 import re
 from typing import Any, Mapping
 
-from .config import (KNOWN_FLAGS, MODES, Config, ConfigError, InstanceConfig, _bool, _int, _str_list)
+from .config import (KNOWN_FLAGS, MODES, Config, ConfigError, InstanceConfig, _bool, _int, _str_list, _words)
 from .judge import VERDICTS
 
 log = logging.getLogger("upgradarr")
@@ -55,7 +55,9 @@ def current(cfg: Config) -> dict[str, Any]:
         "mode": cfg.mode, "dry_run": cfg.dry_run, "hold_replacements": cfg.hold_replacements,
         "manual_override": cfg.manual_override, "queue_check_minutes": cfg.queue_check_minutes,
         "hold_on": list(cfg.hold_on), "reject_on": list(cfg.reject_on), "hold_on_flags": list(cfg.hold_on_flags),
-        "languages": list(cfg.languages), "bitrate_percent": cfg.bitrate_percent, "notify_on": list(cfg.notify_on),
+        "languages": list(cfg.languages), "prefer_groups": list(cfg.prefer_groups),
+        "prefer_words": list(cfg.prefer_words), "avoid_words": list(cfg.avoid_words),
+        "bitrate_percent": cfg.bitrate_percent, "notify_on": list(cfg.notify_on),
         "delete_rejected": bool(cfg.delete_rejected_from), "mediainfo": bool(cfg.probe.mediainfo),
         "sabnzbd_url": cfg.sabnzbd_url, "sabnzbd_api_key": cfg.sabnzbd_api_key,
         "notify_webhook_url": cfg.notify_webhook_url, "notify_discord_url": cfg.notify_discord_url,
@@ -82,6 +84,9 @@ def build(base: Config, data: Mapping[str, Any]) -> Config:
                           ("hold_on_flags", KNOWN_FLAGS), ("notify_on", set(VERDICTS)), ("languages", None)):
         if name in data:
             setattr(cfg, name, _str_list(data[name], name, allowed))
+    for name in ("prefer_groups", "prefer_words", "avoid_words"):
+        if name in data:
+            setattr(cfg, name, _words(data[name]))
     if "delete_rejected" in data and not _bool(data["delete_rejected"], "delete_rejected"):
         cfg.delete_rejected_from = []          # on screen it can only be switched off or back on
     if "mediainfo" in data:
@@ -135,6 +140,8 @@ def from_form(cfg: Config, form: Any) -> dict[str, Any]:
     for name in ("hold_on", "reject_on", "hold_on_flags", "notify_on"):
         data[name] = form.getlist(name)
     data["languages"] = form.get("languages", "")
+    for name in ("prefer_groups", "prefer_words", "avoid_words"):
+        data[name] = form.get(name, ", ".join(getattr(cfg, name)))
     data["bitrate_percent"] = form.get("bitrate_percent", cfg.bitrate_percent)
     for name in ("notify_webhook_url", "notify_discord_url", "notify_phone_url"):     # blank keeps the saved one
         typed = form.get(name, "").strip()

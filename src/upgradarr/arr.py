@@ -184,7 +184,7 @@ class ArrClient:
                 "path": str(file.get("path") or ""), "size": file.get("size"),
                 "listed_runtime": (movie.get("runtime") or 0) * 60 or None,
                 "original_language": language_code(movie.get("originalLanguage")),
-                "quality": _quality_name(file),
+                "quality": _quality_name(file), "scene": _scene(file),
             }
         episode = self.episode(media_id)
         file: dict[str, Any] = {}
@@ -203,7 +203,7 @@ class ArrClient:
             "path": str(file.get("path") or ""), "size": file.get("size"),
             "listed_runtime": (episode.get("runtime") or 0) * 60 or None,
             "original_language": language_code(series.get("originalLanguage")),
-            "quality": _quality_name(file),
+            "quality": _quality_name(file), "scene": _scene(file),
             "season": episode.get("seasonNumber"), "episode": episode.get("episodeNumber"),
         }
 
@@ -377,6 +377,11 @@ def _list(value: Any) -> list[Any]:
 
 def _title(title: Any, year: Any) -> str:
     return f"{title} ({year})" if title and year else str(title or "")
+
+
+def _scene(file: dict[str, Any]) -> str:
+    """The release name and group the app remembers for a file, if any."""
+    return " ".join(str(file.get(k) or "") for k in ("sceneName", "releaseGroup")).strip()
 
 
 def _quality_name(file: dict[str, Any]) -> str:

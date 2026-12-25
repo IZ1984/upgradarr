@@ -42,6 +42,17 @@
   </section>
 
   <section class="card">
+    <h2>What counts as an upgrade to you</h2>
+    <p class="small">Read from file names, separated by commas. These settle close calls only: a clearly worse picture or sound stays worse. They apply to downloads checked from now on.</p>
+    <label class="set-field">Release groups, best first
+      <input type="text" name="prefer_groups" value="{{ s.prefer_groups | join(', ') }}" placeholder="GroupA, GroupB"></label>
+    <label class="set-field">Words you prefer, most important first
+      <input type="text" name="prefer_words" value="{{ s.prefer_words | join(', ') }}" placeholder="BluRay, DV HDR10+, Atmos"></label>
+    <label class="set-field">Groups or words you do not want
+      <input type="text" name="avoid_words" value="{{ s.avoid_words | join(', ') }}" placeholder="HDTS, GroupC"></label>
+  </section>
+
+  <section class="card">
     <h2>Which results are held</h2>
     {{ picks('hold_on', s.hold_on, judgeable, verdicts) }}
     <h3>Also hold when the new file</h3>
