@@ -35,7 +35,7 @@
     <button class="big primary" type="submit" name="action" value="import" data-ask="Import {n}? Your existing files are replaced.">Import</button>
     <button class="big" type="submit" name="action" value="again" data-ask="Reject {n} and search again?{% if deletes_rejected %} Their downloads are deleted for good.{% endif %}">Reject and search again</button>
     <button class="big" type="submit" name="action" value="stop" data-ask="Reject {n} without searching again?{% if deletes_rejected %} Their downloads are deleted for good.{% endif %}">Reject, don't search again</button>
-    <button class="big" type="submit" name="action" value="ban" data-ask="Blocklist {n} and do not search?{% if deletes_rejected %} Their downloads are deleted for good.{% endif %}">Blocklist, don't search</button>
+    <button class="big" type="submit" name="action" value="ban" data-ask="Blocklist {n} and do not search?{% if deletes_rejected %} Their downloads are deleted for good.{% endif %}">{% if deletes_rejected %}Blocklist and delete downloads, don't search{% else %}Blocklist, don't search{% endif %}</button>
   </form>
   {% endif %}
   {% if can_press and sidegrades > 1 %}

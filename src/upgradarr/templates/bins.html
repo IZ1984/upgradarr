@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Recycle bins · {{ app_name }}{% endblock %}
+{% block content %}
+<h1>Recycle bins</h1>
+<p class="small">The files Radarr and Sonarr put aside when they replace or delete something. Deleting here is for good: they cannot be got back.</p>
+{% if message %}<div class="card notice">{{ message }}</div>{% endif %}
+{% for bin in bins %}
+<section class="card">
+  <h2>{{ bin.app }}{% if bin.name != bin.app | lower %} ({{ bin.name }}){% endif %}</h2>
+  {% if bin.problem %}<p>{{ bin.problem }}</p>{% else %}
+  <p><b>{{ bin.size | size }}</b> in {{ bin.entries | length }} item{{ '' if bin.entries | length == 1 else 's' }} · <span class="path">{{ bin.folder }}</span></p>
+  {% if not bin.can_delete %}<p class="small">You can look, but not delete: emptying is switched on in the setup file (<code>empty_bins_in</code>).</p>{% endif %}
+  {% if bin.can_delete and can_press and bin.entries %}
+  <form method="post" action="{{ url_for('bins_delete') }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="app" value="{{ bin.name }}">
+    <button class="big" type="submit" data-confirm="Delete EVERYTHING in the {{ bin.app }} recycle bin ({{ bin.size | size }})? It cannot be undone.">Empty the whole bin</button>
+  </form>
+  {% endif %}
+  {% if bin.entries %}
+  <div class="table-scroll"><table><thead><tr><th>Name</th><th>Size</th><th>Files</th><th>Changed</th><th></th></tr></thead><tbody>
+    {% for e in bin.entries %}
+    <tr><td>{{ e.name }}</td><td>{{ e.size | size }}</td><td>{{ e.files }}</td><td>{{ e.when | when }}</td>
+      <td>{% if bin.can_delete and can_press %}<form method="post" action="{{ url_for('bins_delete') }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="app" value="{{ bin.name }}"><input type="hidden" name="entry" value="{{ e.name }}">
+        <button type="submit" data-confirm="Delete “{{ e.name }}” for good?">Delete</button></form>{% endif %}</td></tr>
+    {% endfor %}
+  </tbody></table></div>
+  {% else %}<p>It is empty.</p>{% endif %}
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

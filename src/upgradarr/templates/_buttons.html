@@ -39,7 +39,7 @@
       <input type="hidden" name="csrf" value="{{ csrf }}">
       <input type="hidden" name="search" value="0">
       <input type="hidden" name="blocklist" value="1">
-      <button class="big" type="submit">Blocklist, don't search</button>
+      <button class="big" type="submit">{% if deletes_rejected %}Blocklist and delete download, don't search{% else %}Blocklist, don't search{% endif %}</button>
     </form>
     {% endif %}
   </div>

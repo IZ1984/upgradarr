@@ -53,6 +53,11 @@ hold_replacements: false
 # Example: delete_rejected_from: [/downloads/complete]
 delete_rejected_from: []
 
+# The Recycle bins page can delete only from the folders listed here. Give the exact recycle
+# bin folders of Radarr and Sonarr, mounted read-write.
+# Example: empty_bins_in: [/downloads/radarr-recycle-bin, /downloads/sonarr-recycle-bin]
+empty_bins_in: []
+
 # Verdicts that reject mode blocklists without asking. Only used when mode is reject.
 reject_on: [suspicious]
 

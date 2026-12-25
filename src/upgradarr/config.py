@@ -47,6 +47,7 @@ class Config:
     hold_on_flags: list[str] = field(default_factory=list)
     hold_replacements: bool = False
     delete_rejected_from: list[str] = field(default_factory=list)
+    empty_bins_in: list[str] = field(default_factory=list)    # recycle bins that may be emptied from the screen
     reject_on: list[str] = field(default_factory=lambda: ["suspicious"])
     sabnzbd_url: str = ""           # optional: lets a decision clear the download from SABnzbd's history
     sabnzbd_api_key: str = ""
@@ -207,6 +208,7 @@ def load_config(path: str | None = None, env: Mapping[str, str] | None = None) -
     cfg.hold_on_flags = _str_list(setting("hold_on_flags", []), "hold_on_flags", KNOWN_FLAGS)
     cfg.hold_replacements = _bool(setting("hold_replacements", False), "hold_replacements")
     cfg.delete_rejected_from = _folder_list(setting("delete_rejected_from", []), "delete_rejected_from")
+    cfg.empty_bins_in = _folder_list(setting("empty_bins_in", []), "empty_bins_in")
     cfg.notify_on = _str_list(setting("notify_on", cfg.notify_on), "notify_on", set(VERDICTS))
     cfg.languages = _str_list(setting("languages", []), "languages")
     for name in ("prefer_groups", "prefer_words", "avoid_words"):

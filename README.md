@@ -314,6 +314,10 @@ page opens, and after **Import** a check says "confirmed in your library" once t
 For a message on your phone, put an [ntfy](https://ntfy.sh) topic address on the Settings page.
 The title and verdict are sent to that service.
 
+## Recycle bins
+
+The Recycle bins page shows what Radarr and Sonarr have put aside. To delete from there, name exactly those folders in the setup file (`empty_bins_in` or `UPGRADARR_EMPTY_BINS_IN`) and give Upgradarr write access to them only. Nothing is ever deleted unless you press a button and confirm.
+
 ## What counts as an upgrade to you
 
 On the Settings page you can list release groups (best first), words you prefer and things you do not want. They are read from file names and settle close calls only: a clearly worse picture or sound stays worse, and a download is never rejected automatically because of them.

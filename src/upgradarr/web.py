@@ -18,10 +18,10 @@ from .match import MatchError
 from .library import FILTERS, narrow, COLUMNS, SORTS, as_csv, choose, file_type, languages, next_sort, show_of
 from . import APP_NAME, __version__
 from .mediainfo import narrow as narrow_report
-from . import settings
+from . import bins, settings
 from .config import KNOWN_FLAGS, ConfigError
 from .config import Config
-from .judge import VERDICTS
+from .judge import VERDICTS, fmt_size
 from .service import Engine
 
 THEMES = [
@@ -265,6 +265,19 @@ def create_app(engine: Engine, cfg: Config, base: Config | None = None) -> Flask
     def library_scan() -> Response:
         engine.scan_library()
         return redirect(url_for("library"))
+
+    @app.get("/bins")
+    def bins_page() -> str:
+        return render_template("bins.html", bins=bins.look(engine), message=request.args.get("message", ""))
+
+    @app.post("/bins")
+    def bins_delete() -> Response:
+        message = bins.delete(engine, request.form.get("app", ""), request.form.get("entry") or None)
+        return redirect(url_for("bins_page", message=message))
+
+    @app.template_filter("size")
+    def size(nbytes: float) -> str:
+        return fmt_size(nbytes) if nbytes else "0 MB"
 
     @app.get("/status")
     def status() -> str:

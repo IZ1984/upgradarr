@@ -89,3 +89,9 @@ document.addEventListener("submit", function (event) {
   if (!window.confirm(question)) { event.preventDefault(); return; }
   event.target.querySelector('input[name="sure"]').value = "1";
 });
+
+// A button that deletes something asks first.
+document.addEventListener("submit", function (event) {
+  var button = event.submitter;
+  if (button && button.hasAttribute("data-confirm") && !window.confirm(button.getAttribute("data-confirm"))) event.preventDefault();
+});
