@@ -7,8 +7,10 @@
 <form method="post" action="{{ url_for('library_scan') }}">
   <input type="hidden" name="csrf" value="{{ csrf }}">
   <button class="big" {% if working %}disabled{% endif %}>{{ 'Reading your library…' if working else ('Read it again' if data else 'Read my library') }}</button>
+  <button class="big" name="names" value="1" {% if working %}disabled{% endif %} title="Measures every file. This can take a while.">Check names</button>
   {% if data %}<span class="small">Last read {{ data.created | when }} · {{ data.rows | length }} files</span>{% endif %}
 </form>
+{% if data and data.names %}<p class="card notice">{{ data.names }} <a href="{{ url_for('index', verdict='suspicious') }}">Show suspicious files</a></p>{% endif %}
 {% for problem in (data.problems if data else []) %}<p class="card notice">{{ problem }}</p>{% endfor %}
 {% if data %}
 <div class="kinds">

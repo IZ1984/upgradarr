@@ -59,6 +59,7 @@ def _row(kind: str, app: str, title: str, folder: str, file: dict[str, Any], rul
         "hdr": str(info.get("videoDynamicRangeType") or "") or "SDR", "video": name,
         "audio": f"{info.get('audioCodec') or ''} {channels}".strip(),
         "audio_languages": str(info.get("audioLanguages") or ""), "subtitles": str(info.get("subtitles") or ""),
+        "added": str(file.get("dateAdded") or ""), "group": str(file.get("releaseGroup") or ""),
         "size": size, "size_text": fmt_size(size) if size else "",
         "bitrate": int(bitrate), "bitrate_text": (fmt_rate(bitrate) + (" (est.)" if estimated else "")) if bitrate else "",
     }
