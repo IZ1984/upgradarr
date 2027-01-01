@@ -16,7 +16,7 @@ from typing import Any
 from .config import InstanceConfig
 
 # Major versions whose source code the API calls below were written against.
-KNOWN_MAJOR_VERSIONS = {"radarr": (6, 7), "sonarr": (4,)}
+KNOWN_MAJOR_VERSIONS = {"radarr": (6, 7), "sonarr": (4, 5)}
 
 _LANGUAGE_CODES = {
     "english": "eng", "french": "fra", "german": "deu", "spanish": "spa", "italian": "ita", "japanese": "jpn",

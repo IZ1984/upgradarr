@@ -37,7 +37,8 @@ cover Reddit, Discord servers or private trackers' own tools. A tool that is not
 ### 1.2 Facts verified in source code
 
 Read in the Radarr source (`develop` branch, and re-checked against the tag `v7.0.3.10918`) and the Sonarr source
-(`develop` branch, the 4.x line). File names are given so anyone can check.
+(`develop` branch, the 4.x line, and re-checked against the tag `v5.0.0.3250`). File names are given so anyone can check.
+Sonarr 5 adds `/api/v5` and keeps `/api/v3`, which is what Upgradarr uses for both versions.
 
 | # | Fact | Where |
 |---|---|---|
@@ -60,7 +61,10 @@ Read in the Radarr source (`develop` branch, and re-checked against the tag `v7.
 - Whether `GET /manualimport?folder=…` answers correctly while SABnzbd is still running its script.
 - Whether removing a queue item works while the download client still reports the job as running.
 - NZBGet's script hook, and whether any torrent client has a hook that delays "completed". Not looked at.
-- Sonarr 5. Only the 4.x code was read.
+- Hold, reject and import with a real SABnzbd and a real indexer on Sonarr 5. They were run on Sonarr 5.0.0.3250 and
+  4.0.20.3014 with a stand-in for SABnzbd and without an indexer: hold and reject mode, a real upgrade, dry run, and the
+  Import and Reject buttons, on held downloads and on downloads Sonarr refused itself. Both versions ended with the same
+  file, queue, history and blocklist. Without an indexer, the new search after a reject had nothing to find.
 
 ### 1.4 What this means
 

@@ -69,7 +69,7 @@ apps' source code.
 ## Requirements
 
 - Docker (plain Docker, Compose, QNAP Container Station, Synology Container Manager, Unraid…)
-- Radarr 6 or 7, and/or Sonarr 4. Other versions may work; Upgradarr warns at start-up
+- Radarr 6 or 7, and/or Sonarr 4 or 5. Other versions may work; Upgradarr warns at start-up
   when it meets a version it has not been written against.
 - For hold and reject: SABnzbd. (NZBGet and torrent clients get report-only mode.)
 
