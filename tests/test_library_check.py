@@ -7,6 +7,7 @@ import pytest
 import builders
 from conftest import make_engine
 from scenarios import raw
+from upgradarr.config import ConfigError, load_config
 from upgradarr.judge import Context, judge
 from upgradarr.origin import find_origin
 from upgradarr.probe import facts_from_raw
@@ -206,3 +207,76 @@ def test_reading_the_library_alone_measures_nothing():
     engine, _fake, analyser = app_with("mislabelled_2160_is_1080")
     engine.scan_library(wait=True)
     assert analyser.seen == [] and engine.store.list_checks() == [] and engine.store.get_library()["names"] == ""
+
+
+# ---- the optional tag in Radarr --------------------------------------------------------------
+
+def tagged(fixture: str, kind: str = "radarr", tag: str = "upgradarr-suspicious"):
+    """Like app_with, in report mode with a tag set, and an app that remembers its tags."""
+    engine, fake, analyser = app_with(fixture, kind)
+    engine.clients[kind].tag = tag if kind == "radarr" else ""
+    labels: list[dict] = [{"id": 1, "label": "mine"}]
+    (fake.movies.get(7) or {})["tags"] = [1]
+    plain = fake._answer
+
+    def answer(method, path, params):
+        body = fake.calls[-1][3]
+        if path == "tag":
+            if method == "POST":
+                labels.append({"id": 2, "label": body["label"]})
+                return labels[-1]
+            return labels
+        if path == "movie/editor":
+            now = set(fake.movies[7]["tags"])
+            fake.movies[7]["tags"] = sorted(now | set(body["tags"]) if body["applyTags"] == "add" else now - set(body["tags"]))
+            return []
+        return plain(method, path, params)
+    fake._answer = answer
+    return engine, fake, analyser
+
+
+def test_the_tag_is_put_on_once_and_taken_off_when_the_file_is_right():
+    engine, fake, analyser = tagged("mislabelled_2160_is_1080")
+    engine.scan_library(wait=True, names=True)
+    assert fake.movies[7]["tags"] == [1, 2]
+    engine.scan_library(wait=True, names=True)
+    assert [c[:2] for c in fake.writes] == [("POST", "tag"), ("PUT", "movie/editor")], "no repeats"
+    analyser.files.clear()
+    engine.scan_library(wait=True, names=True)
+    assert fake.movies[7]["tags"] == [1, 2], "a file that cannot be read keeps its tag"
+    analyser.files["film.mkv"] = "harbour_2160_remux"
+    engine.scan_library(wait=True, names=True)
+    assert fake.movies[7]["tags"] == [1], "other tags stay"
+
+
+@pytest.mark.parametrize("fixture, tags", [("mislabelled_2160_is_1080", [1, 2]), ("harbour_2160_remux", [1])])
+def test_an_import_sets_the_tag_too(fixture, tags):
+    engine, fake, _analyser = tagged(fixture)
+    engine.handle_arr_webhook("radarr", {"eventType": "Download", "movie": {"id": 7}, "downloadId": "ABC",
+                                     "movieFile": {"path": "/media/film.mkv"}, "release": {"releaseTitle": FAKE}})
+    engine.wait_idle()
+    assert fake.movies[7]["tags"] == tags
+
+
+def test_no_tag_without_the_setting_and_never_in_sonarr():
+    engine, fake, _analyser = tagged("mislabelled_2160_is_1080", tag="")
+    engine.scan_library(wait=True, names=True)
+    assert fake.writes == [] and len(engine.store.list_checks()) == 1
+    engine, fake, _analyser = tagged("mislabelled_2160_is_1080", "sonarr")
+    engine.scan_library(wait=True, names=True)
+    assert fake.writes == [] and len(engine.store.list_checks()) == 1
+
+
+def test_a_tag_that_radarr_refuses_does_not_stop_the_check():
+    engine, fake, _analyser = tagged("mislabelled_2160_is_1080")
+    fake.fail_writes = True
+    engine.scan_library(wait=True, names=True)
+    assert len(engine.store.list_checks()) == 1 and "1 suspicious" in engine.store.get_library()["names"]
+
+
+def test_the_tag_setting():
+    assert load_config(None, {}).suspicious_tag == ""
+    cfg = load_config(None, {"UPGRADARR_SUSPICIOUS_TAG": "Check-Me"})
+    assert cfg.suspicious_tag == "check-me" and not cfg.can_write
+    with pytest.raises(ConfigError):
+        load_config(None, {"UPGRADARR_SUSPICIOUS_TAG": "not a tag"})

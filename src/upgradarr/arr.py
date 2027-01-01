@@ -40,10 +40,11 @@ def language_code(value: Any) -> str | None:
 
 
 class ArrClient:
-    def __init__(self, instance: InstanceConfig, allow_writes: bool = False, opener: Any = None):
+    def __init__(self, instance: InstanceConfig, allow_writes: bool = False, opener: Any = None, tag: str = ""):
         self.instance = instance
         self.kind = instance.type
         self.allow_writes = allow_writes
+        self.tag = tag if instance.type == "radarr" else ""      # a Sonarr tag would cover the whole series
         self._open = opener or urllib.request.urlopen
         self._key = instance.api_key
 
@@ -103,8 +104,9 @@ class ArrClient:
     def _get(self, path: str, params: dict[str, Any] | None = None) -> Any:
         return self._call("GET", path, params)
 
-    def _write(self, method: str, path: str, params: dict[str, Any] | None = None, body: Any = None) -> Any:
-        if not self.allow_writes:
+    def _write(self, method: str, path: str, params: dict[str, Any] | None = None, body: Any = None,
+               allowed: bool = False) -> Any:
+        if not (self.allow_writes or allowed):
             raise WritesNotAllowed(f"Refused to send {method} {path}: Upgradarr is in report mode or dry run, "
                                    "and manual override is off.")
         return self._call(method, path, params, body)
@@ -242,6 +244,20 @@ class ArrClient:
         """Everything the app's history says about one movie (Radarr) or one series (Sonarr)."""
         word = "movie" if self.kind == "radarr" else "series"
         return [r for r in _list(self._get(f"history/{word}", {f"{word}Id": title_id})) if isinstance(r, dict)]
+
+    def mark_suspicious(self, movie_id: int, on: bool) -> bool:
+        """Put the suspicious_tag on a movie or take it off. Returns True when something changed.
+        Naming a tag in the settings is the permission for these two requests, also in report mode."""
+        if not self.tag:
+            return False
+        tag_id = next((t["id"] for t in _list(self._get("tag")) if str(t.get("label") or "").lower() == self.tag), None)
+        if on == (tag_id is not None and tag_id in _list(self.movie(movie_id).get("tags"))):
+            return False
+        if tag_id is None:
+            tag_id = self._write("POST", "tag", body={"label": self.tag}, allowed=True)["id"]
+        self._write("PUT", "movie/editor", allowed=True,
+                    body={"movieIds": [int(movie_id)], "tags": [tag_id], "applyTags": "add" if on else "remove"})
+        return True
 
     def grab_history_id(self, download_id: str) -> int | None:
         """The id of the history entry for the grab of this download, or None."""

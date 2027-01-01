@@ -49,6 +49,7 @@ class Config:
     delete_rejected_from: list[str] = field(default_factory=list)
     empty_bins_in: list[str] = field(default_factory=list)    # recycle bins that may be emptied from the screen
     reject_on: list[str] = field(default_factory=lambda: ["suspicious"])
+    suspicious_tag: str = ""        # optional: the Radarr tag for films whose file is suspicious
     sabnzbd_url: str = ""           # optional: lets a decision clear the download from SABnzbd's history
     sabnzbd_api_key: str = ""
     languages: list[str] = field(default_factory=list)
@@ -214,6 +215,9 @@ def load_config(path: str | None = None, env: Mapping[str, str] | None = None) -
     for name in ("prefer_groups", "prefer_words", "avoid_words"):
         setattr(cfg, name, _words(setting(name, [])))
     cfg.bitrate_percent = _int(setting("bitrate_percent", 20), "bitrate_percent", 0, 50)
+    cfg.suspicious_tag = str(setting("suspicious_tag", "") or "").strip().lower()
+    if not re.fullmatch(r"[a-z0-9-]*", cfg.suspicious_tag):
+        raise ConfigError("suspicious_tag may only contain the letters a-z, digits and -.")
     cfg.sabnzbd_url = str(setting("sabnzbd_url", "") or "").strip().rstrip("/")
     cfg.sabnzbd_api_key = str(setting("sabnzbd_api_key", "") or "").strip()
     cfg.download_path_maps = _maps(data.get("download_path_maps"), "download_path_maps")

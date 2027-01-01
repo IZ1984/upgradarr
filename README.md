@@ -36,6 +36,7 @@ Examples of what it catches:
 ## Safe by default
 
 - Out of the box Upgradarr **only reports**. It changes nothing, anywhere.
+  The one exception is off by default: `suspicious_tag` puts a tag of your choice on suspicious films in Radarr.
 - It **never moves, renames or overwrites a media file**, in any mode, and it never deletes
   one by itself. A test fails the build if such code is ever added. Mount your media
   read-only, as the example does.

@@ -135,6 +135,8 @@ def create_app(engine: Engine, cfg: Config, base: Config | None = None) -> Flask
             mode_text, mode_tone = f"{cfg.mode.capitalize()} mode, dry run. It records what it would do and changes nothing.", "warn"
         else:
             mode_text, mode_tone = f"{cfg.mode.capitalize()} mode is live. Upgradarr can hold or reject downloads.", "warn"
+        if cfg.suspicious_tag:
+            mode_text += f" It does put the tag “{cfg.suspicious_tag}” on suspicious films in Radarr."
         return {"app_name": APP_NAME, "version": __version__, **_branding(), "csrf": csrf_token,
                 "verdicts": VERDICTS, "tone": _VERDICT_TONE, "grade_word": _GRADE_WORD, "grade_tone": _GRADE_TONE,
                 "mode_text": mode_text, "mode_tone": mode_tone, "can_press": cfg.can_write, "deletes_rejected": bool(cfg.delete_rejected_from),

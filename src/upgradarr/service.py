@@ -96,7 +96,7 @@ class Engine:
         self.picture_measure = measure_picture     # tests replace this
 
     def _make_clients(self) -> dict[str, ArrClient]:
-        return {i.name: ArrClient(i, allow_writes=self.cfg.can_write) for i in self.cfg.instances}
+        return {i.name: ArrClient(i, allow_writes=self.cfg.can_write, tag=self.cfg.suspicious_tag) for i in self.cfg.instances}
 
     # ---- library -------------------------------------------------------------------------
     @property
@@ -183,6 +183,7 @@ class Engine:
         result = judge(facts, None, ctx, self.cfg.rules, new_error=error, new_unreadable=unreadable)
         if origin.changed:
             result.headline += " The file changed after the import, so the conversion may be the cause and not the release."
+        self._tag(client, media_id, result.verdict)
         last = self.store.last_check(app, existing["media_key"])
         known = last is not None and last["verdict"] == "suspicious"
         if (result.verdict == "suspicious") != known or (known and last["release_name"] != name):
@@ -488,6 +489,8 @@ class Engine:
         earlier = self.store.find_check(instance, download_id)
         if earlier and earlier["stage"] == "before-import":
             self.store.add_audit(earlier["id"], "imported", f"The app imported {os.path.basename(str(file.get('path') or ''))}.")
+            if ids:
+                self._tag(client, ids[0], earlier["verdict"])
             return
 
         grab = self.store.get_grab(f"{instance}:{download_id.lower()}") or {}
@@ -551,6 +554,18 @@ class Engine:
                      release_name=release_name, download_id=download_id, result=result,
                      new=new.facts if new else None, old=old_facts, ctx=ctx, new_path=new_path,
                      old_path=old_path, media_id=ids[0] if ids else None, extra=extra)
+        if ids:
+            self._tag(client, ids[0], result.verdict)
+
+    def _tag(self, client: ArrClient, media_id: int, verdict: str) -> None:
+        """Keep the optional tag in Radarr in step with the verdict on the film's file."""
+        if verdict == "could_not_check":
+            return
+        try:
+            if client.mark_suspicious(media_id, verdict == "suspicious"):
+                log.info("tag %s: %s movie %s", client.tag, "put on" if verdict == "suspicious" else "taken off", media_id)
+        except ArrError as exc:
+            self.store.add_audit(None, "error", f"the tag could not be changed: {exc}")
 
     def _remember_import(self, instance: str, payload: dict[str, Any], file: dict[str, Any], download_id: str, ids: list[int]) -> None:
         """Keep the release name, path and size of this import, in the shape of a history record, so the library

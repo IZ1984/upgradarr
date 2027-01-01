@@ -29,6 +29,12 @@ auth_skip_local: false
 # Nothing is ever sent unless you press a button. With false, Upgradarr shows the comparison only.
 manual_override: false
 
+# Optional: a tag for films in Radarr whose file is suspicious, for example upgradarr-suspicious.
+# It is put on after an import or a Check names run, and taken off once the file checks out.
+# This is the only thing Upgradarr changes by itself in report mode and dry run. Use a tag that you use for
+# nothing else. Sonarr has no tags for single episodes, so episodes are only reported. Empty means off.
+suspicious_tag: ""
+
 # How often to look in the Radarr/Sonarr queues for such downloads, in minutes. 0 switches it off.
 queue_check_minutes: 5
 

@@ -122,7 +122,7 @@ later addition. Torrent clients have no place to wait, as far as is known.
 
 | Mode | What Upgradarr does | Needs |
 |---|---|---|
-| **report** (default) | Measures, compares, shows the verdict. Changes nothing anywhere. Makes only read requests to the apps. | Hook A or B |
+| **report** (default) | Measures, compares, shows the verdict. Changes nothing anywhere. Makes only read requests to the apps, unless `suspicious_tag` names a tag for Radarr. | Hook A or B |
 | **hold** (opt-in) | As report. For the verdicts listed in `hold_on`, tells the app to ignore the download and waits for the user to press **Import anyway** or **Reject and search again**. | Hook B |
 | **reject** (opt-in) | As hold. For the verdicts listed in `reject_on`, blocklists the release and lets the app search again, without asking. | Hook B |
 
