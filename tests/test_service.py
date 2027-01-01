@@ -482,6 +482,15 @@ def test_version_warning_for_an_unknown_major_version():
     assert "answers as Sonarr" in client.version_note()[1]
 
 
+@pytest.mark.parametrize("version", ["4.0.20.3204", "5.0.0.3250"])
+def test_sonarr_4_and_5_are_known_versions(version):
+    engine, fake, _analyser, _cfg = make_engine(kind="sonarr")
+    fake.version = version
+    assert engine.clients["sonarr"].version_note() == (version, None)
+    fake.version = "6.0.0.1"
+    assert "written against Sonarr 4, 5" in engine.clients["sonarr"].version_note()[1]
+
+
 def test_startup_checks_warn_about_a_missing_recycle_bin():
     engine, fake, _analyser, cfg = make_engine()
     cfg.probe.ffprobe = "ffprobe-that-does-not-exist"
