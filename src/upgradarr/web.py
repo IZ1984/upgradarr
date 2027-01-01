@@ -263,7 +263,7 @@ def create_app(engine: Engine, cfg: Config, base: Config | None = None) -> Flask
 
     @app.post("/library/scan")
     def library_scan() -> Response:
-        engine.scan_library()
+        engine.scan_library(names="names" in request.form)
         return redirect(url_for("library"))
 
     @app.get("/bins")

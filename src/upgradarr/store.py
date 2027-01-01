@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS checks (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     created REAL NOT NULL,
     instance TEXT NOT NULL DEFAULT '',
-    stage TEXT NOT NULL DEFAULT '',          -- before-import | after-import | manual
+    stage TEXT NOT NULL DEFAULT '',          -- before-import | after-import | in-queue | library check
     media_key TEXT NOT NULL DEFAULT '',
     media_id INTEGER,
     title TEXT NOT NULL DEFAULT '',
@@ -48,6 +48,9 @@ CREATE TABLE IF NOT EXISTS grabs (
     created REAL NOT NULL,
     data TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS imports (         -- the last import of each movie or episode; never pruned
+    key TEXT PRIMARY KEY, data TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS audit (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     created REAL NOT NULL,
@@ -77,10 +80,10 @@ class Store:
             self._db.close()
 
     # ---- library -------------------------------------------------------------------------
-    def save_library(self, rows: list[dict[str, Any]], problems: list[str]) -> None:
+    def save_library(self, rows: list[dict[str, Any]], problems: list[str], names: str = "") -> None:
         with self._lock:
             self._db.execute("INSERT OR REPLACE INTO library (id, created, data) VALUES (1, ?, ?)",
-                             (time.time(), json.dumps({"rows": rows, "problems": problems})))
+                             (time.time(), json.dumps({"rows": rows, "problems": problems, "names": names})))
             self._db.commit()
 
     def get_library(self) -> dict[str, Any] | None:
@@ -136,6 +139,13 @@ class Store:
             return self._row(self._db.execute(
                 "SELECT * FROM checks WHERE instance = ? AND lower(download_id) = lower(?) ORDER BY id DESC LIMIT 1",
                 (instance, download_id)).fetchone())
+
+    def last_check(self, instance: str, media_key: str) -> dict[str, Any] | None:
+        """The newest check of what the app has for this movie or episode, not of a download that is waiting."""
+        with self._lock:
+            return self._row(self._db.execute(
+                "SELECT * FROM checks WHERE instance = ? AND media_key = ? AND stage IN ('after-import', 'library check') "
+                "ORDER BY id DESC LIMIT 1", (instance, media_key)).fetchone())
 
     def list_checks(self, limit: int = 100, state: str | None = None, verdict: str | None = None) -> list[dict[str, Any]]:
         query, args = "SELECT * FROM checks", []
@@ -208,6 +218,16 @@ class Store:
     def get_grab(self, key: str) -> dict[str, Any] | None:
         with self._lock:
             row = self._db.execute("SELECT data FROM grabs WHERE key = ?", (key,)).fetchone()
+        return json.loads(row["data"]) if row else None
+
+    def save_import(self, key: str, record: dict[str, Any]) -> None:
+        with self._lock:
+            self._db.execute("INSERT OR REPLACE INTO imports (key, data) VALUES (?,?)", (key, json.dumps(record)))
+            self._db.commit()
+
+    def get_import(self, key: str) -> dict[str, Any] | None:
+        with self._lock:
+            row = self._db.execute("SELECT data FROM imports WHERE key = ?", (key,)).fetchone()
         return json.loads(row["data"]) if row else None
 
     # ---- audit ---------------------------------------------------------------------------

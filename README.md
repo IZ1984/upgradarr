@@ -279,6 +279,16 @@ The **Library** page lists every film and episode you already have, each with st
 format score, picture, sound and size. Worst first, sortable by any column heading, filtered by file type, stars, score, resolution, HDR, sound and possible wrong matches, searchable, by drive, series or season, and it saves as a
 spreadsheet. It only reads what Radarr and Sonarr already know; open a file for the full breakdown.
 
+**Check names** is for the files that are already in your library. It reads the library again, measures every file
+and checks it against the name it was downloaded under, just like a new download. That name comes from the app's
+history: every import, upgrade, delete and rename of that movie or episode has to lead to the file you have now. If
+the history does not prove it, or two releases fit, the file is counted but not judged, and the log says why.
+Upgradarr also remembers each import it gets a webhook for, so this keeps working when the app's history is cleared.
+
+A file that changed after the import, for example in Tdarr, is only checked on what a conversion should keep:
+resolution, HDR, Dolby Vision, upscale marks and running time. The result then says that the conversion may be the
+cause. Files that do not fit their name show up as Suspicious on the first page. It is a report only, in every mode.
+
 ## Picture check
 
 When you open a comparison, Upgradarr looks at eight moments of both files with ffmpeg's blur and

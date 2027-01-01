@@ -15,6 +15,7 @@ import posixpath
 import re
 import subprocess
 import threading
+import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
@@ -36,6 +37,7 @@ from .facts import MediaFacts
 from .mediainfo import MediaInfoError, differences, read_report
 from .mediainfo import version as mediainfo_version
 from .judge import VERDICTS, Context, Result, fact_rows, fmt_size, judge
+from .origin import Origin, find_origin
 from .probe import Analysis, ProbeError, analyse_file, find_video_files
 from .store import Store
 
@@ -101,14 +103,18 @@ class Engine:
     def reading_library(self) -> bool:
         return self._library_lock.locked()
 
-    def scan_library(self, wait: bool = False) -> None:
-        """Ask the apps for every file they have. Runs in the background; one at a time."""
+    def scan_library(self, wait: bool = False, names: bool = False) -> None:
+        """Ask the apps for every file they have. Runs in the background; one at a time.
+        With names=True every file is then measured and checked against its release name."""
         if not self._library_lock.acquire(blocking=False):
             return
 
         def work() -> None:
             try:
-                self.store.save_library(*read_library(self.clients, self.cfg.rules))
+                rows, problems = read_library(self.clients, self.cfg.rules)
+                self.store.save_library(rows, problems)
+                if names:
+                    self.store.save_library(rows, problems, self._check_names(rows))
             except Exception:
                 log.exception("reading the library failed")
             finally:
@@ -118,6 +124,71 @@ class Engine:
             work()
         else:
             threading.Thread(target=work, name="library", daemon=True).start()
+
+    def _check_names(self, rows: list[dict[str, Any]]) -> str:
+        """Check files that are already imported against the name they were downloaded under. Only a name
+        that does not fit is recorded, and a file that is fine now but was suspicious before."""
+        titles: dict[tuple[str, int], list[dict[str, Any]]] = {}
+        for row in rows:
+            titles.setdefault((row["app"], row["media"]), []).append(row)
+        checked = converted = suspicious = unknown = failed = 0
+        for (app, title_id), files in titles.items():
+            client = self.clients[app]
+            try:
+                history = client.title_history(title_id)
+                episodes = [] if client.kind == "radarr" else client.episodes(title_id)
+            except ArrError as exc:
+                log.warning("name check: %s", exc)
+                failed += len(files)
+                continue
+            for row in files:
+                file_id = int(row["key"].rpartition(":")[2])
+                ids = [title_id] if client.kind == "radarr" else [e["id"] for e in episodes if e.get("episodeFileId") == file_id]
+                origin = find_origin(self._with_own_imports(app, history, ids), ids, row)
+                if not origin.release:
+                    unknown += 1
+                    log.info("name check: %s was not checked, %s", row["title"], origin.why_not)
+                    continue
+                verdict = self._check_name(client, ids[0], origin, row)
+                checked += verdict is not None
+                converted += verdict is not None and origin.changed
+                failed += verdict is None
+                suspicious += verdict == "suspicious"
+        return (f"{checked} files checked against their release name: {suspicious} suspicious. {converted} of them changed "
+                f"after the import, so they were only checked on what a conversion should keep. {unknown} not checked, "
+                f"because it cannot be proven which release they came from. {failed} could not be read.")
+
+    def _with_own_imports(self, app: str, history: list[dict[str, Any]], ids: list[int]) -> list[dict[str, Any]]:
+        """The app's history, with the imports that Upgradarr saw itself and the app no longer lists."""
+        known = {(str(r.get("downloadId") or "").lower(), r.get("movieId") or r.get("episodeId")) for r in history
+                 if str(r.get("eventType") or "").lower() == "downloadfolderimported"}
+        own = [self.store.get_import(f"{app}:{media_id}") for media_id in ids]
+        return history + [r for r in own if r and (r["downloadId"], r.get("movieId") or r.get("episodeId")) not in known]
+
+    def _check_name(self, client: ArrClient, media_id: int, origin: Origin, row: dict[str, Any]) -> str | None:
+        """Measure one library file and judge it on its own. Returns the verdict, or None when it could not be read."""
+        app, name = client.instance.name, origin.release
+        path = map_path(row["path"], client.instance.path_maps)
+        analysis, error, unreadable = self._measure(path)
+        if analysis is None and not unreadable:
+            return None
+        try:
+            existing = client.existing(media_id)
+        except ArrError as exc:
+            log.warning("name check: %s", exc)
+            return None
+        facts = analysis.facts if analysis else None
+        ctx = self._context(existing, name)
+        ctx.converted = origin.changed
+        result = judge(facts, None, ctx, self.cfg.rules, new_error=error, new_unreadable=unreadable)
+        if origin.changed:
+            result.headline += " The file changed after the import, so the conversion may be the cause and not the release."
+        last = self.store.last_check(app, existing["media_key"])
+        known = last is not None and last["verdict"] == "suspicious"
+        if (result.verdict == "suspicious") != known or (known and last["release_name"] != name):
+            self._record(instance=app, stage="library check", existing=existing, title=existing["title"], release_name=name,
+                         download_id="", result=result, new=facts, old=None, ctx=ctx, new_path=path, media_id=media_id)
+        return result.verdict
 
     def library_breakdown(self, row: dict[str, Any]) -> dict[str, Any] | None:
         """Measure one file from the library properly, the same way as a new download."""
@@ -412,6 +483,7 @@ class Engine:
         file = _dict(payload.get("movieFile") or payload.get("episodeFile"))
         download_id = str(payload.get("downloadId") or "")
         ids = self._media_ids(instance, payload)
+        self._remember_import(instance, payload, file, download_id, ids)
 
         earlier = self.store.find_check(instance, download_id)
         if earlier and earlier["stage"] == "before-import":
@@ -479,6 +551,21 @@ class Engine:
                      release_name=release_name, download_id=download_id, result=result,
                      new=new.facts if new else None, old=old_facts, ctx=ctx, new_path=new_path,
                      old_path=old_path, media_id=ids[0] if ids else None, extra=extra)
+
+    def _remember_import(self, instance: str, payload: dict[str, Any], file: dict[str, Any], download_id: str, ids: list[int]) -> None:
+        """Keep the release name, path and size of this import, in the shape of a history record, so the library
+        check still knows them when the app's history is gone."""
+        grab = self.store.get_grab(f"{instance}:{download_id.lower()}") or {}
+        name = str(_dict(payload.get("release")).get("releaseTitle") or grab.get("release_name") or file.get("sceneName") or "")
+        media = "movieId" if self.clients[instance].kind == "radarr" else "episodeId"
+        for media_id in ids if name else []:
+            self.store.save_import(f"{instance}:{media_id}", {
+                "eventType": "downloadFolderImported", media: media_id, "downloadId": download_id.lower(), "sourceTitle": name,
+                # Not the time now: in a season pack the last file waits minutes for its turn.
+                "date": str(file.get("dateAdded") or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())),
+                "quality": {"quality": {"name": str(file.get("quality") or "")}},
+                "data": {"size": str(file.get("size") or ""), "importedPath": str(file.get("path") or ""),
+                         "releaseGroup": str(file.get("releaseGroup") or "")}})
 
     # ---- Hook B: the download client asks before it reports "completed" --------------------
     def handle_download_hook(self, payload: dict[str, Any]) -> dict[str, Any]:

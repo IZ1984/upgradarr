@@ -235,6 +235,14 @@ class ArrClient:
     def series_files(self, series_id: int) -> list[dict[str, Any]]:
         return [f for f in _list(self._get("episodefile", {"seriesId": series_id})) if isinstance(f, dict)]
 
+    def episodes(self, series_id: int) -> list[dict[str, Any]]:
+        return [e for e in _list(self._get("episode", {"seriesId": series_id})) if isinstance(e, dict)]
+
+    def title_history(self, title_id: int) -> list[dict[str, Any]]:
+        """Everything the app's history says about one movie (Radarr) or one series (Sonarr)."""
+        word = "movie" if self.kind == "radarr" else "series"
+        return [r for r in _list(self._get(f"history/{word}", {f"{word}Id": title_id})) if isinstance(r, dict)]
+
     def grab_history_id(self, download_id: str) -> int | None:
         """The id of the history entry for the grab of this download, or None."""
         page = _dict(self._get("history", {"page": 1, "pageSize": 50, "sortKey": "date",
