@@ -59,6 +59,7 @@ class Context:
     prefer_groups: tuple[str, ...] = ()      # best first
     prefer_words: tuple[str, ...] = ()       # most important first
     avoid_words: tuple[str, ...] = ()
+    converted: bool = False                  # the file changed after the import
 
 
 @dataclass
@@ -523,6 +524,19 @@ def standalone_problems(new: MediaFacts, claims: Claims, ctx: Context, old: Medi
     return problems
 
 
+# What a conversion should never lose. Codec, sound, encoder traces and a low data rate change on purpose.
+_OUTLIVES_CONVERSION = {"no_video", "no_duration", "upscale", "resolution_mismatch", "hdr_mismatch", "runtime_mismatch",
+                        "duration_gap"}
+
+
+def converted_problems(new: MediaFacts, claims: Claims, problems: list[Problem]) -> list[Problem]:
+    """The checks that still say something about a file that was converted after the import."""
+    kept = [p for p in problems if p.key in _OUTLIVES_CONVERSION]
+    if claims.dv and new.video and new.video.is_hdr and not new.video.dv:
+        kept.append(Problem("dv_lost", f"The name promises Dolby Vision but the picture is {new.video.hdr_label}."))
+    return kept
+
+
 # ---- verdict -------------------------------------------------------------------------------
 
 def _quality_verdict(findings: list[Finding], new: MediaFacts, old: MediaFacts,
@@ -600,6 +614,8 @@ def judge(new: MediaFacts | None, old: MediaFacts | None, ctx: Context | None = 
         return Result("could_not_check", f"Could not check: {new_error or 'the new file could not be measured.'}", "low")
 
     problems = standalone_problems(new, claims, ctx, old, rules)
+    if ctx.converted:
+        problems = converted_problems(new, claims, problems)
     hard = [p for p in problems if p.hard]
     flags: list[str] = []
     findings: list[Finding] = []
